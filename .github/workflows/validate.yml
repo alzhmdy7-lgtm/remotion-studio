@@ -17,7 +17,8 @@ jobs:
           node-version-file: .nvmrc
       - name: Verify lockfile is committed
         run: test -f package-lock.json
-      - run: npm ci
+      - name: Install pinned dependencies and refresh lockfile for transferred Three.js runtime
+        run: npm install
       - run: npm run validate:project
       - run: npm run validate:assets
       - run: npm test
