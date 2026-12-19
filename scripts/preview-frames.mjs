@@ -1,5 +1,5 @@
 import {spawnSync} from 'node:child_process';
-import {mkdir, writeFile} from 'node:fs/promises';
+import {mkdir, readdir, unlink, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 
 const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
@@ -15,6 +15,11 @@ if (!Number.isInteger(duration) || duration < 2) throw new Error('--duration mus
 if (!Number.isInteger(count) || count < 2 || count > 60) throw new Error('--count must be an integer between 2 and 60.');
 const outDir = path.resolve('previews', composition);
 await mkdir(outDir, {recursive:true});
+for (const existing of await readdir(outDir)) {
+  if (/^frame-\d+\.png$/.test(existing) || existing === 'frames.json' || existing === 'contact-sheet.svg') {
+    await unlink(path.join(outDir, existing));
+  }
+}
 const frames = Array.from({length:count}, (_,i) => Math.round(i*(duration-1)/(count-1)));
 for (const frame of frames) {
   const out = path.join(outDir, `frame-${String(frame).padStart(5,'0')}.png`);
