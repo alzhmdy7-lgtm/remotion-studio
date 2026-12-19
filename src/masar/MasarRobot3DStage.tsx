@@ -39,7 +39,6 @@ export const MasarRobot3DStage: React.FC = () => {
       });
     }
 
-    const api = apiRef.current;
     if (frame < lastFrameRef.current) {
       apiRef.current?.destroy();
       apiRef.current = MasarRobot3D.create(host, {
@@ -56,6 +55,7 @@ export const MasarRobot3DStage: React.FC = () => {
       });
       lastFrameRef.current = -1;
     }
+    const api = apiRef.current;
 
     for (let current = lastFrameRef.current + 1; current <= frame; current++) {
       const x = interpolate(current, stops, xStops, {...clamp, easing: ease});
