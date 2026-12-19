@@ -17,10 +17,10 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="MasarRobotArrowFilm"
       component={MasarRobotArrowFilm}
-      durationInFrames={420}
+      durationInFrames={360}
       fps={30}
       width={1080}
-      height={1080}
+      height={1920}
     />
   </>
 );
