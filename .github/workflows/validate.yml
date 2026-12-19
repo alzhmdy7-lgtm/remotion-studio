@@ -18,8 +18,10 @@ jobs:
       - name: Verify lockfile is committed
         run: test -f package-lock.json
       - run: npm ci
+      - run: npm run validate:project
+      - run: npm run validate:assets
       - run: npm run typecheck
       - name: Check preview scripts syntax
-        run: node --check scripts/preview-frames.mjs && node --check scripts/contact-sheet.mjs && node --check scripts/inspect-video.mjs
+        run: node --check scripts/preview-frames.mjs && node --check scripts/contact-sheet.mjs && node --check scripts/inspect-video.mjs && node --check scripts/validate-assets.mjs && node --check scripts/validate-project.mjs
       - name: Verify Remotion composition registry
         run: npm run compositions
