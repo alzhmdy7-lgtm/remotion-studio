@@ -41,6 +41,8 @@ npm run dev
 - `rangeProgress` و`rangeValue` و`secondsToFrames`: تحويل الزمن إلى إطارات وتدرج مضبوط.
 - `motionEasing`: منحنيات دخول وخروج وحركة عامة.
 - `cameraTransform` و`interpolateCamera`: كاميرا قابلة للتحكم عبر keyframes.
+- `CameraRig`: يجمع حركة الكاميرا مع اهتزاز اختياري مضبوط.
+- `ParticleField`: جسيمات SVG حتمية لا تعتمد على العشوائية أثناء الرندر.
 - `handheldShake`: اهتزاز حتمي محدود؛ لا تستخدمه باستمرار أو للزينة.
 - `transitionProgress`: غلاف دخول وخروج للمشهد.
 - `SvgFrame` و`SvgPath`: عناصر SVG دقيقة قابلة لإعادة الاستخدام.
