@@ -18,7 +18,7 @@ on:
       duration:
         description: Duration in frames
         required: true
-        default: "420"
+        default: "360"
         type: string
       count:
         description: Number of preview frames
@@ -28,7 +28,7 @@ on:
       frames:
         description: Optional comma-separated frame numbers
         required: false
-        default: "0,18,38,50,60,75,90,105,120,135,150,165,174,184,202,230,260,300,360,419"
+        default: "0,18,36,54,68,88,108,128,148,168,188,202,216,230,246,260,280,310,340,359"
         type: string
 permissions:
   contents: read
@@ -57,6 +57,8 @@ jobs:
           test -s public/masar/logo-head-green.webm
           test -s public/masar/logo-head-white.webm
           test -s public/masar/robot-logo.svg
+      - name: Generate deterministic Masar sound effects
+        run: node scripts/generate-masar-sfx.mjs
       - name: Typecheck
         run: npm run typecheck
       - name: Render 20 preview frames only
