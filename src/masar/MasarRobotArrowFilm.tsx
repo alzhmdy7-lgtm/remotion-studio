@@ -15,7 +15,6 @@ const HEIGHT = 1920;
 const CENTER_X = WIDTH / 2;
 const CENTER_Y = HEIGHT / 2;
 const GREEN = "#176B50";
-const DARK_GREEN = "#0E4938";
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 const ease = Easing.bezier(0.16, 1, 0.3, 1);
 const softEase = Easing.bezier(0.65, 0, 0.35, 1);
@@ -63,10 +62,9 @@ function valueAt(frame: number, input: readonly [number, number], output: readon
 }
 
 /**
- * Masar's arrow is redrawn as one solid, upward-pointing arch:
- * two broad sloping legs meet at a sharp apex, with a triangular
- * negative-space opening between them. It is deliberately NOT an
- * infinity loop, numeral-eight loop, or a conventional mouse pointer.
+ * Exact silhouette from the supplied storyboard: a sharp upper apex,
+ * two thick descending legs, and an open triangular centre. This is
+ * a single arch-shaped arrow mark, never an infinity/loop glyph.
  */
 function ArrowEight({frame}: {frame: number}) {
   const position = pointAt(frame);
@@ -99,14 +97,15 @@ function ArrowEight({frame}: {frame: number}) {
       }}
     >
       <svg viewBox="0 0 200 230" width="190" height="220" aria-hidden="true">
-        {/* Thick outer silhouette and its open triangular centre. */}
+        {/* One continuous filled silhouette; the central triangular area stays transparent. */}
         <path
-          d="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z M100 91 L156 210 L44 210 Z"
+          d="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z"
           fill={GREEN}
-          fillRule="evenodd"
-          clipRule="evenodd"
+          stroke={GREEN}
+          strokeWidth="1"
+          strokeLinejoin="miter"
         />
-        {/* A short break on the left stem closes as the arrow relaunches. */}
+        {/* The storyboard's short left-side cut closes on the relaunch. */}
         <path
           d="M31 150 L47 117 L61 125 L45 158 Z"
           fill="#FFFFFF"
