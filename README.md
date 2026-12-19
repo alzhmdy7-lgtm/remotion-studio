@@ -43,6 +43,9 @@ npm run dev
 - `cameraTransform` و`interpolateCamera`: كاميرا قابلة للتحكم عبر keyframes.
 - `CameraRig`: يجمع حركة الكاميرا مع اهتزاز اختياري مضبوط.
 - `ParticleField`: جسيمات SVG حتمية لا تعتمد على العشوائية أثناء الرندر.
+- `StrokeReveal`: كشف تدريجي لمسارات SVG.
+- `MaskReveal`: كشف العناصر بقناع متحرك بأربعة اتجاهات.
+- `LightSweep`: انعكاس ضوئي متحرك للشعارات والعناصر.
 - `handheldShake`: اهتزاز حتمي محدود؛ لا تستخدمه باستمرار أو للزينة.
 - `transitionProgress`: غلاف دخول وخروج للمشهد.
 - `SvgFrame` و`SvgPath`: عناصر SVG دقيقة قابلة لإعادة الاستخدام.
@@ -98,6 +101,7 @@ npm run inspect -- .\renders\output.mp4
 
 ## الفحوص
 ```powershell
+npm test
 npm run typecheck
 npm run compositions
 ```
