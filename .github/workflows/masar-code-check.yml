@@ -29,8 +29,8 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Install locked dependencies
-        run: npm ci
+      - name: Install project dependencies
+        run: npm install
       - name: TypeScript integrity check
         run: npm run typecheck
       - name: Project tests
