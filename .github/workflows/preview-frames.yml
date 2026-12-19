@@ -64,9 +64,9 @@ jobs:
       - name: Render 20 preview frames only
         env:
           COMPOSITION: ${{ github.event.inputs.composition || 'MasarRobotArrowFilm' }}
-          DURATION: ${{ github.event.inputs.duration || '420' }}
+          DURATION: ${{ github.event.inputs.duration || '360' }}
           COUNT: ${{ github.event.inputs.count || '20' }}
-          FRAMES: ${{ github.event.inputs.frames || '0,18,38,50,60,75,90,105,120,135,150,165,174,184,202,230,260,300,360,419' }}
+          FRAMES: ${{ github.event.inputs.frames || '0,18,36,54,68,88,108,128,148,168,188,202,216,230,246,260,280,310,340,359' }}
         run: |
           if [ -n "$FRAMES" ]; then
             node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --frames="$FRAMES"
