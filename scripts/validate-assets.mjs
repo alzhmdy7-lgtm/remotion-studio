@@ -34,7 +34,7 @@ for (const [index,asset] of manifest.assets.entries()) {
     errors.push(`${label}: required must be a boolean when provided`);
   }
   const segments=asset.path.replace(/\\/g,'/').split('/');
-  if (path.isAbsolute(asset.path) || segments.some((part)=>part==='..'||part==='')) {
+  if (path.isAbsolute(asset.path) || /^[A-Za-z]:/.test(asset.path) || asset.path.startsWith('\\\\') || segments.some((part)=>part==='..'||part==='')) {
     errors.push(`${label}: path must be relative to public/ and cannot traverse directories`);
     continue;
   }
