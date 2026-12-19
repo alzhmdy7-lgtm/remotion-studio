@@ -10,6 +10,7 @@ import {
 import {MasarRobot3DStage} from "./MasarRobot3DStage";
 
 const WIDTH = 1080;
+const HEIGHT = 1920;
 const CENTER_X = WIDTH / 2;
 const CENTER_Y = HEIGHT / 2;
 const GREEN = "#176B50";
