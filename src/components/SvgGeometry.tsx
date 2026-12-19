@@ -35,6 +35,29 @@ export const SvgGeometry: React.FC<SvgGeometryProps> = (props) => {
   if (durationInFrames!==undefined&&(!Number.isInteger(durationInFrames)||durationInFrames<1)) {
     throw new Error('SvgGeometry durationInFrames must be a positive integer');
   }
+
+  const geometryValues = (() => {
+    switch (props.shape) {
+      case 'circle': return [props.cx,props.cy,props.r];
+      case 'ellipse': return [props.cx,props.cy,props.rx,props.ry];
+      case 'rect': return [props.x,props.y,props.width,props.height,props.rx??0,props.ry??0];
+      case 'line': return [props.x1,props.y1,props.x2,props.y2];
+      case 'polygon':
+      case 'polyline':
+        if (!props.points.trim()) throw new Error('SvgGeometry points must not be empty');
+        return [];
+      case 'path':
+        if (!props.d.trim()) throw new Error('SvgGeometry path data must not be empty');
+        return [];
+    }
+  })();
+  if (!geometryValues.every(Number.isFinite) ||
+    (props.shape==='circle'&&props.r<0) ||
+    (props.shape==='ellipse'&&(props.rx<0||props.ry<0)) ||
+    (props.shape==='rect'&&(props.width<0||props.height<0||(props.rx??0)<0||(props.ry??0)<0))) {
+    throw new Error('SvgGeometry coordinates and dimensions must be finite and dimensions non-negative');
+  }
+
   const enter=durationInFrames===undefined?1:interpolate(frame,[delay,delay+durationInFrames],[0,1],{
     extrapolateLeft:'clamp',extrapolateRight:'clamp',
   });
