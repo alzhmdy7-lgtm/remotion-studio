@@ -1,0 +1,45 @@
+name: Yemen Discover - 20 Frame Visual Review
+on:
+  push:
+    branches: [yemen-discover-film]
+    paths:
+      - 'src/yemen/**'
+      - 'src/Root.tsx'
+      - '.github/workflows/yemen-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: yemen-discover-preview
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Render 20 preview frames only
+        env:
+          MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
+          COMPOSITION: YemenDiscoverFilm
+          DURATION: "600"
+          FRAMES: "0,31,63,94,126,157,189,220,252,283,315,346,378,409,441,472,504,535,567,599"
+        run: |
+          test -n "$MAPTILER_API_KEY"
+          node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --frames="$FRAMES"
+          node scripts/contact-sheet.mjs "previews/$COMPOSITION"
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: yemen-discover-20-preview-frames
+          path: previews/YemenDiscoverFilm/
+          if-no-files-found: error
+          retention-days: 7
