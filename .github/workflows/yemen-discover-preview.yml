@@ -1,4 +1,4 @@
-name: Yemen Discover Film - Typecheck and 20 Frame Preview
+name: Yemen Discover Film Candidate - Typecheck and 20 Frame Preview
 
 on:
   push:
@@ -49,12 +49,12 @@ jobs:
         run: npm run compositions
       - name: Render 20 preview frames only
         run: |
-          npm run render:preview -- --composition=YemenDiscoverFilm --duration=600 --count=20
-          node scripts/contact-sheet.mjs previews/YemenDiscoverFilm
+          npm run render:preview -- --composition=YemenDiscoverFilmCandidate --duration=600 --count=20
+          node scripts/contact-sheet.mjs previews/YemenDiscoverFilmCandidate
       - name: Upload preview frames and contact sheet
         uses: actions/upload-artifact@v4
         with:
-          name: yemen-discover-film-20-frame-review
+          name: yemen-discover-film-candidate-20-frame-review
           path: previews/YemenDiscoverFilm/
           if-no-files-found: error
           retention-days: 7
