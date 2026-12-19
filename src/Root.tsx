@@ -3,6 +3,7 @@ import {Composition} from "remotion";
 import {StudioStarter} from "./Video";
 import {MasarRobotArrowFilm} from "./masar/MasarRobotArrowFilm";
 import {DEFAULT_VIDEO} from "./video-config";
+import {YemenDiscoverFilm} from "./yemen/YemenDiscoverFilm";
 
 export const RemotionRoot: React.FC = () => (
   <>
