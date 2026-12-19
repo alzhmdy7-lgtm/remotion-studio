@@ -8,13 +8,13 @@ import {fileURLToPath} from 'node:url';
 
 const script=path.join(path.dirname(fileURLToPath(import.meta.url)),'validate-assets.mjs');
 
-const runValidator=async(assets)=>{
+const runValidator=async(assets,{logoContent='<svg/>',manifestText}={})=>{
   const cwd=await mkdtemp(path.join(tmpdir(),'remotion-assets-'));
   try {
     await mkdir(path.join(cwd,'public'),{recursive:true});
-    await writeFile(path.join(cwd,'public','logo.svg'),'<svg/>');
+    await writeFile(path.join(cwd,'public','logo.svg'),logoContent);
     const manifest=path.join(cwd,'assets.manifest.json');
-    await writeFile(manifest,JSON.stringify({version:1,assets}));
+    await writeFile(manifest,manifestText??JSON.stringify({version:1,assets}));
     return spawnSync(process.execPath,[script,manifest],{cwd,encoding:'utf8'});
   } finally {
     await rm(cwd,{recursive:true,force:true});
@@ -73,4 +73,22 @@ test('rejects unsupported asset kinds',async()=>{
   const result=await runValidator([{id:'bad-kind',path:'logo.svg',kind:'model'}]);
   assert.equal(result.status,1);
   assert.match(result.stderr,/kind must be one of/);
+});
+
+test('rejects zero-byte assets',async()=>{
+  const result=await runValidator([{id:'empty',path:'logo.svg',kind:'logo'}],{logoContent:''});
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/file is empty/);
+});
+
+test('rejects malformed manifest JSON',async()=>{
+  const result=await runValidator([],{manifestText:'{"version":1,"assets":['});
+  assert.notEqual(result.status,0);
+  assert.match(result.stderr,/SyntaxError/);
+});
+
+test('rejects a non-boolean required flag',async()=>{
+  const result=await runValidator([{id:'bad-required',path:'logo.svg',kind:'logo',required:'yes'}]);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/required must be a boolean/);
 });
