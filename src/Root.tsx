@@ -23,5 +23,13 @@ export const RemotionRoot: React.FC = () => (
       width={1080}
       height={1920}
     />
+    <Composition
+      id="YemenDiscoverFilm"
+      component={YemenDiscoverFilm}
+      durationInFrames={600}
+      fps={30}
+      width={1920}
+      height={1080}
+    />
   </>
 );
