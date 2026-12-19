@@ -1,5 +1,8 @@
 # Utilities
 
+- `components/SceneTimeline.tsx`: mounts scene components at absolute frame positions.
+- `utils/math.ts`: clamp, interpolation and range mapping.
+- `effects/opacity.ts`: frame-based opacity envelopes.
 - `scenes/timeline.ts`: sequential scene timing with explicit transition overlaps.
 - `animations/spring.ts`: frame-based Remotion spring progress.
 - `animations/timing.ts`: clamped frame ranges and seconds/frame conversion.
