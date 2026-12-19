@@ -11,7 +11,8 @@
     "render:final": "node scripts/confirm-final-render.mjs",
     "inspect": "node scripts/inspect-video.mjs",
     "validate:project": "node scripts/validate-project.mjs",
-    "validate:assets": "node scripts/validate-assets.mjs"
+    "validate:assets": "node scripts/validate-assets.mjs",
+    "build": "npm run typecheck"
   },
   "dependencies": {
     "@remotion/cli": "4.0.550",
