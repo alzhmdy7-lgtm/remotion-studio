@@ -19,24 +19,24 @@ jobs:
           python - <<'PY'
           from zipfile import ZipFile
           from pathlib import Path
-          archive = Path("REMOTION_NEW_STUDIO_SETUP.zip")
-          with ZipFile(archive) as z:
+          with ZipFile("REMOTION_NEW_STUDIO_SETUP.zip") as z:
               names = z.namelist()
               print("Archive entries:", names)
               for name in ("BOOTSTRAP.md", "HAMDY_MOTION_STYLE.md", "SKILLS.md"):
                   if name in names:
-                      target = Path(name)
-                      target.write_bytes(z.read(name))
-                      print(f"Extracted {name}: {target.stat().st_size} bytes")
+                      Path(name).write_bytes(z.read(name))
+                      print(f"Extracted {name}")
                   else:
-                      print(f"MISSING IN ARCHIVE: {name}")
+                      print(f"MISSING: {name}")
           PY
       - name: Commit extracted references
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add BOOTSTRAP.md HAMDY_MOTION_STYLE.md SKILLS.md || true
+          git add BOOTSTRAP.md HAMDY_MOTION_STYLE.md
           if ! git diff --cached --quiet; then
-            git commit -m "chore: extract Remotion setup reference docs"
+            git commit -m "docs: extract Remotion bootstrap and motion style references"
             git push
+          else
+            echo "Reference files already up to date."
           fi
