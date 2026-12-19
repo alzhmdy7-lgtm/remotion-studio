@@ -1,5 +1,7 @@
 # Utilities
 
+- `scenes/timeline.ts`: sequential scene timing with explicit transition overlaps.
+- `animations/spring.ts`: frame-based Remotion spring progress.
 - `animations/timing.ts`: clamped frame ranges and seconds/frame conversion.
 - `camera/camera.ts`: deterministic camera transforms and keyframe interpolation.
 - `camera/handheld-shake.ts`: seeded, bounded shake for short motivated events.
