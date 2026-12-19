@@ -2,9 +2,11 @@ import React, {useLayoutEffect, useRef} from "react";
 import {continueRender, delayRender, Easing, staticFile, useCurrentFrame, interpolate} from "remotion";
 import {MasarRobot3D} from "./MasarRobot3D.source.js";
 
-const stops = [0, 50, 75, 90, 105, 120, 135, 150, 165, 180, 200];
-const xStops = [540, 540, 930, 930, 150, 150, 548, 548, 568, 568, 568];
-const yStops = [620, 620, 582, 582, 574, 574, 190, 190, 486, 486, 486];
+// Look targets are local to the square robot stage (1080 × 1080).
+// The eye/head rig follows the rebuilt arrow through each deliberate stop.
+const stops = [18, 42, 68, 92, 116, 140, 164, 188, 208, 226];
+const xStops = [540, 760, 760, 300, 300, 790, 790, 540, 540, 540];
+const yStops = [900, 700, 700, 650, 650, 660, 660, 360, 360, 540];
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 const ease = Easing.bezier(0.16, 1, 0.3, 1);
 
@@ -50,14 +52,14 @@ export const MasarRobot3DStage: React.FC = () => {
       const y = interpolate(f, stops, yStops, {...clamp, easing: ease});
       const px = interpolate(Math.max(0, f - 1), stops, xStops, {...clamp, easing: ease});
       const py = interpolate(Math.max(0, f - 1), stops, yStops, {...clamp, easing: ease});
-      api.setLook((x - 540) / 390, (y - 540) / 230);
+      api.setLook((x - 540) / 320, (y - 540) / 205);
       api.setVelocity((x - px) * 30 * 0.62, (y - py) * 30 * 0.62);
 
-      if (f === 90 || f === 120) api.setExpression("think", 520);
-      if (f === 165) api.setExpression("surprise", 500);
-      if (f === 174) {
+      if (f === 68 || f === 116 || f === 164) api.setExpression("think", 520);
+      if (f === 188) api.setExpression("surprise", 500);
+      if (f === 202) {
         api.setExpression("happy", 1800);
-        api.wave(1800);
+        api.wave(1200);
       }
       api.step(false);
     }
