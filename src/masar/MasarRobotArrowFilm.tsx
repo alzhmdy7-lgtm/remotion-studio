@@ -21,8 +21,10 @@ const softEase = Easing.bezier(0.65, 0, 0.35, 1);
 // One master silhouette is reused by the cursor and the matching logo cutout.
 // The shape has exactly two complete legs and no notch, cap, or detached piece.
 const ARCH_PATH = "M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z";
+// Traced from the gold S pixels in public/masar/logo-green.png.
+// This transform maps the source glyph into the logo-aligned cursor slot.
 const S_CUT_PATH =
-  "M24 145 C42 96 76 78 104 91 C137 106 149 132 128 151 C108 169 75 164 70 190 C66 207 83 216 111 214";
+  "M331 141 L306 155 L296 165 L291 173 L288 184 L289 197 L295 210 L306 221 L342 239 L377 251 L392 260 L403 271 L408 280 L408 295 L396 313 L384 323 L366 334 L315 356 L293 363 L271 367 L294 366 L338 360 L373 352 L391 346 L412 336 L425 327 L443 308 L452 292 L455 282 L455 268 L449 253 L440 242 L427 232 L414 225 L361 209 L345 200 L335 190 L332 182 L335 169 L347 155 L361 145 Z";
 
 const phase = {
   approach: [0, 54],
@@ -65,7 +67,8 @@ function pointAt(frame: number) {
 /**
  * The cursor is a single closed SVG silhouette: two equal full legs meeting
  * at one sharp apex. The triangular centre remains transparent. Its S mask
- * is animated only during the logo hand-off and reverses while it exits.
+ * is cut away using the traced gold-S silhouette from the original logo.
+ * The S-shaped opening reveals the original PNG pixels beneath it.
  */
 function ArrowEight({frame}: {frame: number}) {
   const position = pointAt(frame);
@@ -107,15 +110,10 @@ function ArrowEight({frame}: {frame: number}) {
             <rect width="200" height="230" fill="white" />
             <path
               d={S_CUT_PATH}
-              fill="none"
-              stroke="black"
-              strokeWidth="25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              pathLength="1"
-              strokeDasharray="1"
-              strokeDashoffset={1 - sCut}
-            />
+              transform="translate(-169 -70) scale(.66)"
+              fill="black"
+              opacity={sCut}
+/>
           </mask>
         </defs>
         <path d={ARCH_PATH} fill={GREEN} mask="url(#masar-cursor-s-cut)" />
