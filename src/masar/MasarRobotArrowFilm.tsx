@@ -21,10 +21,7 @@ const softEase = Easing.bezier(0.65, 0, 0.35, 1);
 // One master silhouette is reused by the cursor and the matching logo cutout.
 // The shape has exactly two complete legs and no notch, cap, or detached piece.
 const ARCH_PATH = "M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z";
-// Traced from the gold S pixels in public/masar/logo-green.png.
-// This transform maps the source glyph into the logo-aligned cursor slot.
-const S_CUT_PATH =
-  "M331 141 L306 155 L296 165 L291 173 L288 184 L289 197 L295 210 L306 221 L342 239 L377 251 L392 260 L403 271 L408 280 L408 295 L396 313 L384 323 L366 334 L315 356 L293 363 L271 367 L294 366 L338 360 L373 352 L391 346 L412 336 L425 327 L443 308 L452 292 L455 282 L455 268 L449 253 L440 242 L427 232 L414 225 L361 209 L345 200 L335 190 L332 182 L335 169 L347 155 L361 145 Z";
+// The original gold S is restored from the PNG as the arch-shaped slot closes.
 
 const phase = {
   approach: [0, 54],
@@ -66,9 +63,9 @@ function pointAt(frame: number) {
 
 /**
  * The cursor is a single closed SVG silhouette: two equal full legs meeting
- * at one sharp apex. The triangular centre remains transparent. Its S mask
- * is cut away using the traced gold-S silhouette from the original logo.
- * The S-shaped opening reveals the original PNG pixels beneath it.
+ * at one sharp apex. The triangular centre remains transparent. During the
+ * hand-off the complete arch dissolves while the original PNG's gold S is
+ * restored through the closing arch-shaped slot; no synthetic S is painted.
  */
 function ArrowEight({frame}: {frame: number}) {
   const position = pointAt(frame);
@@ -98,25 +95,15 @@ function ArrowEight({frame}: {frame: number}) {
         height: 220,
         transform: "translate(-50%, -50%) scale(" + scale + ")",
         transformOrigin: "50% 50%",
-        opacity: 1,
+        // The complete arch dissolves as the original gold S is restored.
+        opacity: 1 - sCut,
         zIndex: 40,
         pointerEvents: "none",
         filter: "drop-shadow(0 8px 18px rgba(14,72,52,.18))",
       }}
     >
       <svg viewBox="0 0 200 230" width="190" height="220" aria-hidden="true">
-        <defs>
-          <mask id="masar-cursor-s-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="230">
-            <rect width="200" height="230" fill="white" />
-            <path
-              d={S_CUT_PATH}
-              transform="translate(-169 -70) scale(.66)"
-              fill="black"
-              opacity={sCut}
-/>
-          </mask>
-        </defs>
-        <path d={ARCH_PATH} fill={GREEN} mask="url(#masar-cursor-s-cut)" />
+        <path d={ARCH_PATH} fill={GREEN} />
       </svg>
     </div>
   );
