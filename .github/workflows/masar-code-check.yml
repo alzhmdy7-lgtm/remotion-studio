@@ -1,0 +1,37 @@
+name: Masar Code Integrity Check
+
+on:
+  push:
+    branches: [masar-film-rebuild]
+    paths:
+      - 'src/masar/**'
+      - 'src/Root.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'scripts/**'
+      - '.github/workflows/masar-code-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: masar-code-integrity-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install project dependencies
+        run: npm install
+      - name: TypeScript integrity check
+        run: npm run typecheck
+      - name: Project tests
+        run: npm test

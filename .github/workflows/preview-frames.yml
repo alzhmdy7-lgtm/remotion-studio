@@ -1,7 +1,7 @@
-name: Masar Robot Arrow - Visual Review (20 Frames)
+name: Masar Robot Arrow - Visual Review (20 Frames) - Verified Source
 on:
   push:
-    branches: [main]
+    branches: [main, masar-film-rebuild]
     paths:
       - 'src/masar/**'
       - 'src/Root.tsx'
@@ -62,6 +62,7 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
       - name: Render 20 preview frames only
+        if: github.event_name == 'workflow_dispatch'
         env:
           COMPOSITION: ${{ github.event.inputs.composition || 'MasarRobotArrowFilm' }}
           DURATION: ${{ github.event.inputs.duration || '360' }}
@@ -75,6 +76,7 @@ jobs:
           fi
           node scripts/contact-sheet.mjs "previews/$COMPOSITION"
       - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch'
         with:
           name: masar-robot-arrow-visual-review
           path: previews/MasarRobotArrowFilm/
