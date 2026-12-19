@@ -29,7 +29,7 @@ const phase = {
   robotReveal: [150, 202],
   logoReveal: [164, 222],
   sWipe: [222, 260],
-  relaunch: [278, 360],
+  relaunch: [278, 359],
 } as const;
 
 const route = [
@@ -42,7 +42,7 @@ const route = [
   {frame: 132, x: CENTER_X, y: CENTER_Y - 235},
   {frame: 150, x: CENTER_X, y: CENTER_Y},
   {frame: 278, x: CENTER_X, y: CENTER_Y},
-  {frame: 360, x: CENTER_X, y: CENTER_Y},
+  {frame: 359, x: CENTER_X, y: CENTER_Y},
 ];
 
 function valueAt(
@@ -200,7 +200,7 @@ function CameraWorld({frame}: {frame: number}) {
   const exitScroll = valueAt(frame, phase.relaunch, [0, 760], ease);
   const scroll = frame < 278 ? arrivalScroll : exitScroll;
   // Both the first and last frame have the same background transform.
-  const drift = Math.sin((frame / 360) * Math.PI * 2) * 2.5;
+  const drift = Math.sin((frame / 359) * Math.PI * 2) * 2.5;
 
   return (
     <div
