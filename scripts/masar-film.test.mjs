@@ -103,7 +103,7 @@ test("the robot does not have an exit-phase re-entry branch", () => {
   assert.match(film, /frame < 202 \? robotArrivalOpacity \* robotFade : 0/);
 });
 
-test("relaunch reverses the S mask and rebuilds the full arch", () => {
+test("relaunch restores the full arch after the logo handoff", () => {
   assert.match(film, /valueAt\(frame, \[278, 330\], \[1, 0\], ease\)/);
   assert.match(film, /const exitSlot = valueAt\(frame, phase\.relaunch, \[0, 1\], ease\)/);
 });
