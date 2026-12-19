@@ -20,7 +20,7 @@ jobs:
       - run: npm ci
       - run: npm run validate:project
       - run: npm run validate:assets
-      - run: npm run typecheck
+      - run: npm run build
       - name: Check preview scripts syntax
         run: node --check scripts/preview-frames.mjs && node --check scripts/contact-sheet.mjs && node --check scripts/inspect-video.mjs && node --check scripts/validate-assets.mjs && node --check scripts/validate-project.mjs
       - name: Verify Remotion composition registry
