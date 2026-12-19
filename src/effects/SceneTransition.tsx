@@ -27,7 +27,7 @@ export const SceneTransition: React.FC<SceneTransitionProps> = ({
     extrapolateLeft:'clamp',extrapolateRight:'clamp',
   });
   const exit=fadeOutFrames===0?1:interpolate(
-    frame,[Math.max(0,durationInFrames-fadeOutFrames),durationInFrames],[1,0],
+    frame,[Math.max(0,durationInFrames-1-fadeOutFrames),Math.max(1,durationInFrames-1)],[1,0],
     {extrapolateLeft:'clamp',extrapolateRight:'clamp'},
   );
   const opacity=Math.min(enter,exit);
