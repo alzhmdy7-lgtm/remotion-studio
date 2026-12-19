@@ -67,7 +67,7 @@ export const SvgGeometry: React.FC<SvgGeometryProps> = (props) => {
   });
   const common={stroke,strokeWidth,fill,strokeLinecap:lineCap,strokeLinejoin:lineJoin,
     opacity:opacity*enter*exit,transform:`rotate(${rotate}) scale(${scale})`,
-    transformOrigin:'center'};
+    transformOrigin:'center',transformBox:'fill-box'};
   switch(props.shape) {
     case 'circle': return <circle {...common} cx={props.cx} cy={props.cy} r={props.r}/>;
     case 'ellipse': return <ellipse {...common} cx={props.cx} cy={props.cy} rx={props.rx} ry={props.ry}/>;
