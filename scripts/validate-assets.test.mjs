@@ -53,3 +53,24 @@ test('rejects duplicate identifiers',async()=>{
   assert.equal(result.status,1);
   assert.match(result.stderr,/duplicate id/);
 });
+
+test('rejects Windows drive-absolute paths',async()=>{
+  const result=await runValidator([{id:'absolute',path:'C:\\\\private\\\\secret.png',kind:'image'}]);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/cannot traverse directories/);
+});
+
+test('rejects duplicate asset paths',async()=>{
+  const result=await runValidator([
+    {id:'first',path:'logo.svg',kind:'logo'},
+    {id:'second',path:'logo.svg',kind:'image'},
+  ]);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/duplicate path/);
+});
+
+test('rejects unsupported asset kinds',async()=>{
+  const result=await runValidator([{id:'bad-kind',path:'logo.svg',kind:'model'}]);
+  assert.equal(result.status,1);
+  assert.match(result.stderr,/kind must be one of/);
+});
