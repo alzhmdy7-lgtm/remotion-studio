@@ -24,7 +24,7 @@ function sampleCursor(frame: number) {
 
 const MasarArrowCursor: React.FC<{frame: number}> = ({frame}) => {
   const {x, y} = sampleCursor(frame);
-  const pulse = 1 + Math.sin(frame * 0.16) * 0.025;
+  const pulse = 1 + Math.sin(frame * 0.16) * 0.018;
   const tilt = interpolate(frame, [0, 50, 75, 105, 135, 165, 174, 220], [-12, -4, 8, -9, 5, 0, -5, 0], {...clamp});
   return (
     <div style={{
@@ -32,59 +32,31 @@ const MasarArrowCursor: React.FC<{frame: number}> = ({frame}) => {
       transform: `translate(-50%, -50%) rotate(${tilt}deg) scale(${pulse})`,
       transformOrigin: "50% 50%",
       zIndex: 20, pointerEvents: "none",
-      filter: "drop-shadow(0 9px 13px rgba(16,105,101,.24))",
+      filter: "drop-shadow(0 8px 11px rgba(16,105,101,.20))",
     }}>
       <svg viewBox="0 0 128 128" width="100%" height="100%" aria-hidden="true">
         <defs>
-          <linearGradient id="masar-arrow-metal" x1="18" y1="16" x2="108" y2="112" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#39A98E"/>
-            <stop offset=".55" stopColor="#117565"/>
-            <stop offset="1" stopColor="#075347"/>
-          </linearGradient>
-          <linearGradient id="masar-arrow-highlight" x1="28" y1="20" x2="96" y2="104" gradientUnits="userSpaceOnUse">
-            <stop offset="0" stopColor="#E8FFF6"/>
-            <stop offset="1" stopColor="#B6EBDD"/>
+          <linearGradient id="masar-arrow-metal" x1="20" y1="12" x2="108" y2="116" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#168879"/>
+            <stop offset="1" stopColor="#08675B"/>
           </linearGradient>
         </defs>
-        {/* A single hand-built, continuous double-loop stroke: the figure-eight mark. */}
+        {/* Rebuilt Masar pointer: the open-bottom angular arch from the user's storyboard. */}
         <path
-          d="M64 13
-             C39 13 22 29 22 47
-             C22 64 39 74 55 64
-             C71 54 81 29 99 29
-             C116 29 119 51 106 66
-             C91 84 70 102 52 112
-             C33 122 15 106 23 88
-             C31 70 50 52 67 37
-             C84 22 105 27 111 43
-             C117 59 102 75 87 76"
-          fill="none"
-          stroke="url(#masar-arrow-metal)"
-          strokeWidth="10"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          d="M64 8 L121 114 L94 114 L64 53 L34 114 L7 114 Z
+             M64 58 L91 114 L37 114 Z"
+          fill="url(#masar-arrow-metal)"
+          fillRule="evenodd"
+          clipRule="evenodd"
         />
         <path
-          d="M64 13
-             C39 13 22 29 22 47
-             C22 64 39 74 55 64
-             C71 54 81 29 99 29
-             C116 29 119 51 106 66
-             C91 84 70 102 52 112
-             C33 122 15 106 23 88
-             C31 70 50 52 67 37
-             C84 22 105 27 111 43
-             C117 59 102 75 87 76"
+          d="M64 12 L116 110"
           fill="none"
-          stroke="url(#masar-arrow-highlight)"
+          stroke="#B9EBDD"
           strokeWidth="2"
           strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity=".82"
+          opacity=".42"
         />
-        {/* Pointer tip is part of the same drawn mark, not a cropped asset. */}
-        <path d="M87 76 L111 89 L103 65 Z" fill="#0B6557" stroke="#E5FFF5" strokeWidth="2.4" strokeLinejoin="round"/>
-        <path d="M91 77 L106 85" stroke="#A8E9D7" strokeWidth="2" strokeLinecap="round"/>
       </svg>
     </div>
   );
