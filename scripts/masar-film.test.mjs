@@ -51,7 +51,7 @@ test("robot is faded out once and is not reintroduced during relaunch", () => {
 });
 
 test("camera world starts and ends at the same scroll offset", () => {
-  assert.match(film, /relaunch: \\[278, 359\\]/);
+  assert.ok(film.includes("relaunch: [278, 359]"));
   assert.match(film, /\[760, 0\]/);
   assert.match(film, /\[0, 760\]/);
   assert.match(film, /Math\.sin\(\(frame \/ 359\) \* Math\.PI \* 2\)/);
