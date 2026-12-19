@@ -1,7 +1,7 @@
 import {readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 const folder = path.resolve(process.argv[2] || 'previews/StudioStarter');
-const files = (await readdir(folder)).filter((f)=>/^frame-\\d+\\.png$/.test(f)).sort();
+const files = (await readdir(folder)).filter((f)=>/^frame-\d+\.png$/.test(f)).sort();
 if (!files.length) throw new Error(`No preview PNGs found in ${folder}`);
 const cols = Math.min(4, files.length), rows = Math.ceil(files.length/cols), cellW=480, cellH=270, labelH=34;
 const images = await Promise.all(files.map(async (name,i)=>{
