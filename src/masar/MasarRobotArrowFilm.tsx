@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame} from "remotion";
+import {AbsoluteFill, Easing, Img, Loop, OffthreadVideo, interpolate, staticFile, useCurrentFrame} from "remotion";
 import {MasarRobot3DStage} from "./MasarRobot3DStage";
 
 const W = 1080;
@@ -31,11 +31,13 @@ const MasarArrowCursor: React.FC<{frame: number}> = ({frame}) => {
       zIndex: 20, pointerEvents: "none",
       filter: "drop-shadow(0 8px 14px rgba(16,105,101,.22))",
     }}>
-      <OffthreadVideo
-        src={staticFile("masar/logo-head-green.webm")}
-        muted loop playbackRate={1.1}
-        style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}
-      />
+      <Loop durationInFrames={45}>
+        <OffthreadVideo
+          src={staticFile("masar/logo-head-green.webm")}
+          muted playbackRate={1.1}
+          style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}
+        />
+      </Loop>
     </div>
   );
 };
