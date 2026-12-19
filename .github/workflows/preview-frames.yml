@@ -1,7 +1,7 @@
 name: Masar Robot Arrow - Visual Review (20 Frames)
 on:
   push:
-    branches: [main]
+    branches: [main, masar-film-rebuild]
     paths:
       - 'src/masar/**'
       - 'src/Root.tsx'
