@@ -9,6 +9,7 @@ on:
       - 'package.json'
       - 'package-lock.json'
       - 'tsconfig.json'
+      - 'scripts/**'
       - '.github/workflows/masar-code-check.yml'
 
 permissions:
