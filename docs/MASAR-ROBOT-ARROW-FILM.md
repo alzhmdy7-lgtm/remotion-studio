@@ -5,7 +5,7 @@
 - 3D stage: `src/masar/MasarRobot3DStage.tsx`
 - Original robot implementation: `src/masar/MasarRobot3D.source.js`
 - Original logo and transparent assets: `public/masar/`
-- Format: 1080×1920, 30fps, 360 frames (12 seconds).
+- Format: 1080×1920, 30fps, 420 frames (14 seconds).
 
 ## Required visual logic
 
