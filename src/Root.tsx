@@ -1,0 +1,17 @@
+import React from 'react';
+import {Composition} from 'remotion';
+import {StudioStarter} from './Video';
+import {DEFAULT_VIDEO} from './video-config';
+
+export const RemotionRoot: React.FC = () => (
+  <>
+    <Composition
+      id="StudioStarter"
+      component={StudioStarter}
+      durationInFrames={DEFAULT_VIDEO.durationInFrames}
+      fps={DEFAULT_VIDEO.fps}
+      width={DEFAULT_VIDEO.width}
+      height={DEFAULT_VIDEO.height}
+    />
+  </>
+);
