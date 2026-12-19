@@ -80,7 +80,7 @@ function ArrowEight({frame}: {frame: number}) {
   // The arrow launches continuously, makes a clean off-screen arc, then
   // returns to the exact opening mark/scale so the film can loop seamlessly.
   const launchX = Math.sin(launchProgress * Math.PI * 2) * 250;
-  const launchY = -Math.sin(launchProgress * Math.PI) * 620;
+  const launchY = -Math.sin(launchProgress * Math.PI * 2) * 420;
   const scale = 1 - searchPulse * 0.075 + valueAt(frame, [278, 360], [0, 0], ease);
   const notchOpacity = 1 - completion;
 
