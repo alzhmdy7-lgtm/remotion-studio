@@ -29,10 +29,12 @@ test("cursor remains camera-centred during the relaunch", () => {
   assert.doesNotMatch(film, /launchX|launchY/);
 });
 
-test("the S hand-off is an alpha-mask operation, not a painted white overlay", () => {
+test("the S hand-off cuts the traced original logo glyph through an alpha mask", () => {
   assert.match(film, /mask id="masar-cursor-s-cut"/);
-  assert.match(film, /strokeDashoffset=\{1 - sCut\}/);
-  assert.doesNotMatch(film, /SBrandWipe|fill="white".*S_CUT_PATH/);
+  assert.match(film, /M331 141 L306 155/);
+  assert.match(film, /transform="translate\(-169 -70\) scale\(\.66\)"/);
+  assert.match(film, /d=\{S_CUT_PATH\}[\s\S]*?fill="black"[\s\S]*?opacity=\{sCut\}/);
+  assert.doesNotMatch(film, /strokeDashoffset=\{1 - sCut\}|SBrandWipe/);
 });
 
 test("logo cutout opens, restores, and opens again for the reverse exit", () => {
