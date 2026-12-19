@@ -1,4 +1,6 @@
-import {interpolate, type EasingFunction} from 'remotion';
+import {interpolate} from 'remotion';
+
+type EasingFunction = (input: number) => number;
 
 export type FrameRange = readonly [number, number];
 
