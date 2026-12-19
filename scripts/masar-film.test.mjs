@@ -53,7 +53,7 @@ test("robot is faded out once and is not reintroduced during relaunch", () => {
 test("camera world starts and ends at the same scroll offset", () => {\n  assert.match(film, /relaunch: \\[278, 359\\]/);
   assert.match(film, /\[760, 0\]/);
   assert.match(film, /\[0, 760\]/);
-  assert.match(film, /Math\.sin\(\(frame \/ 360\) \* Math\.PI \* 2\)/);
+  assert.match(film, /Math\.sin\(\(frame \/ 359\) \* Math\.PI \* 2\)/);
 });
 
 test("robot gaze uses the portrait composition centre", () => {
