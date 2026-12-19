@@ -20,7 +20,7 @@ export const YemenDiscoverFilm: React.FC = () => {
   const viewer = useRef<any>(null);
   const [ready,setReady] = useState(false);
   const [failed,setFailed] = useState('');
-  const handle = useMemo(()=>delayRender('Loading real Yemen terrain and satellite imagery',{timeoutInMilliseconds:120000}),[]);
+  const handle = useMemo(()=>delayRender('Loading real Yemen terrain and satellite imagery'),[]);
   const key = process.env.MAPTILER_API_KEY || '';
   const seconds = frame/fps;
   const segment = Math.min(stops.length-2,Math.floor(seconds/4));
