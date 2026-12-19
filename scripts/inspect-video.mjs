@@ -1,0 +1,11 @@
+import {spawnSync} from 'node:child_process';
+const file=process.argv[2];
+if (!file) throw new Error('Usage: npm run inspect -- <video-file>');
+const result=spawnSync('ffprobe',['-v','error','-show_entries','format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,duration','-of','json',file],{encoding:'utf8'});
+if (result.error?.code==='ENOENT') throw new Error('ffprobe was not found. Install FFmpeg and add its bin folder to PATH.');
+if (result.status!==0) throw new Error(result.stderr || 'ffprobe inspection failed.');
+const data=JSON.parse(result.stdout);
+const video=data.streams?.find((s)=>s.codec_type==='video');
+const audio=data.streams?.find((s)=>s.codec_type==='audio');
+console.log(JSON.stringify({file,durationSeconds:Number(data.format?.duration||video?.duration||0),video:video?{codec:video.codec_name,width:video.width,height:video.height,fps:video.r_frame_rate}:null,audio:audio?{codec:audio.codec_name,durationSeconds:Number(audio.duration||0)}:null},null,2));
+if (!video) process.exitCode=1;
