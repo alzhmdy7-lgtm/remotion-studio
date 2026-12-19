@@ -7,6 +7,10 @@
 - `../utils/math.ts`: clamp, interpolation and range mapping.
 - `../effects/SceneTransition.tsx`: frame-driven fade and directional scene entrance/exit.
 - `../effects/ParticleField.tsx`: deterministic SVG particle field.
+- `../effects/StrokeReveal.tsx`: frame-driven SVG stroke reveal.
+- `../effects/MaskReveal.tsx`: directional animated mask reveal.
+- `../effects/LightSweep.tsx`: restrained specular sweep overlay.
+- `../animations/keyframes.ts`: validated scalar keyframe sampling.
 - `../effects/opacity.ts`: frame-based opacity envelopes.
 - `../scenes/timeline.ts`: sequential scene timing with explicit transition overlaps.
 - `../animations/spring.ts`: frame-based Remotion spring progress.
