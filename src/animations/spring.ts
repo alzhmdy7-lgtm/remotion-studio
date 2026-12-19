@@ -1,4 +1,6 @@
-import {spring, type SpringConfig} from 'remotion';
+import {spring} from 'remotion';
+
+type SpringConfig = NonNullable<Parameters<typeof spring>[0]['config']>;
 
 /** Frame-based spring progress with a stable, clamped result for reusable motion. */
 export const springProgress = (
