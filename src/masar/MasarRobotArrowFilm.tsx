@@ -1,5 +1,5 @@
 import React from "react";
-import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from "remotion";
+import {AbsoluteFill, Easing, Img, interpolate, staticFile, useCurrentFrame} from "remotion";
 import {MasarRobot3DStage} from "./MasarRobot3DStage";
 
 const W=1080, H=1920, GREEN="#176B50", DEEP="#0D5944", GOLD="#D9AA32";
@@ -16,19 +16,13 @@ function Cursor({x,y,scale=1,opacity=1}:{x:number;y:number;scale?:number;opacity
  </div>;
 }
 
+// Use the original, unmodified Masar brand artwork copied from Masar-map.
 function Wordmark({f}:{f:number}){
  const reveal=v(f,174,205,0,1);
  const shine=v(f,215,246,-500,1150,smooth);
- return <div style={{position:"absolute",left:0,right:0,top:760,textAlign:"center",opacity:reveal,transform:`translateY(${v(f,174,205,100,0)}px) scale(${v(f,174,205,.72,1)})`,zIndex:12}}>
-  <svg viewBox="0 0 820 330" width="820" height="330">
-   <defs><clipPath id="logoReveal"><rect x="0" y="0" width={820*reveal} height="330"/></clipPath></defs>
-   <g clipPath="url(#logoReveal)">
-    <text x="410" y="145" textAnchor="middle" fontFamily="Arial,sans-serif" fontSize="112" fontWeight="800" letterSpacing="5" fill={GREEN}>M<tspan fill={GOLD}>A</tspan>SAR</text>
-    <text x="410" y="255" textAnchor="middle" fontFamily="Arial,sans-serif" fontSize="88" fontWeight="700" fill={GREEN}>مسار</text>
-    <path d="M410 15 L450 104 L431 104 L410 58 L389 104 L370 104Z" fill={GREEN}/>
-   </g>
-   <path d={`M${shine} 0 l130 0 l-150 330 l-130 0Z`} fill="white" opacity={v(f,215,246,0,.48)}/>
-  </svg>
+ return <div style={{position:"absolute",left:"50%",top:760,width:820,height:330,transform:`translateX(-50%) translateY(${v(f,174,205,100,0)}px) scale(${v(f,174,205,.72,1)})`,opacity:reveal,zIndex:12,overflow:"hidden",clipPath:`inset(0 ${100*(1-reveal)}% 0 0)`}}>
+  <Img src={staticFile("/masar/logo-green.png")} style={{width:"100%",height:"100%",objectFit:"contain"}}/>
+  <div style={{position:"absolute",inset:0,pointerEvents:"none",background:`linear-gradient(110deg,transparent ${Math.max(0,shine-15)}px,rgba(255,255,255,.58) ${shine}px,transparent ${shine+125}px)`,mixBlendMode:"screen"}}/>
  </div>;
 }
 
