@@ -42,6 +42,7 @@ npm run dev
 - `motionEasing`: منحنيات دخول وخروج وحركة عامة.
 - `cameraTransform` و`interpolateCamera`: كاميرا قابلة للتحكم عبر keyframes.
 - `CameraRig`: يجمع حركة الكاميرا مع اهتزاز اختياري مضبوط.
+- `CameraPath`: مسار كاميرا بإطارات مفتاحية مع منحنى easing اختياري.
 - `ParticleField`: جسيمات SVG حتمية لا تعتمد على العشوائية أثناء الرندر.
 - `StrokeReveal`: كشف تدريجي لمسارات SVG.
 - `MaskReveal`: كشف العناصر بقناع متحرك بأربعة اتجاهات.
