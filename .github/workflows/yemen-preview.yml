@@ -1,5 +1,6 @@
 name: Yemen Discover - 20 Frame Visual Review
 # Preview-only pipeline; final render requires explicit user approval.
+# Trigger refreshed after switching to the public MapTiler key.
 on:
   push:
     branches: [yemen-discover-film]
