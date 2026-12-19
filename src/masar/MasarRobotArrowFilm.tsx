@@ -29,13 +29,15 @@ const MasarArrowCursor: React.FC<{frame: number}> = ({frame}) => {
       position: "absolute", left: x, top: y, width: 92, height: 92,
       transform: "translate(-50%, -50%)",
       zIndex: 20, pointerEvents: "none",
-      filter: "drop-shadow(0 8px 14px rgba(16,105,101,.22))",
+      // Keep the video element's screen blend composited against the scene.
+      // A filter on this parent isolates the black video matte and makes it visible.
+      background: "transparent",
     }}>
       <Loop durationInFrames={45}>
         <OffthreadVideo
           src={staticFile("masar/logo-head-green.webm")}
           muted playbackRate={1.1}
-          style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}
+          style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen", filter: "drop-shadow(0 8px 14px rgba(16,105,101,.22))"}}
         />
       </Loop>
     </div>
