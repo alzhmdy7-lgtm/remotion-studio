@@ -58,7 +58,7 @@ export const YemenDiscoverFilm: React.FC = () => {
         v.scene.globe.depthTestAgainstTerrain=true;
         v.scene.verticalExaggeration=1.12;
         v.imageryLayers.addImageryProvider(new C.UrlTemplateImageryProvider({url:'https://api.maptiler.com/tiles/satellite-v2/{z}/{x}/{y}.jpg?key='+encodeURIComponent(key),maximumLevel:20,credit:'© MapTiler © OpenStreetMap contributors'}));
-        const terrain=await C.CesiumTerrainProvider.fromUrl('https://api.maptiler.com/tiles/terrain-quantized-mesh-v2/tiles.json?key='+encodeURIComponent(key),{requestVertexNormals:true});
+        const terrain=await C.CesiumTerrainProvider.fromUrl('https://api.maptiler.com/tiles/terrain-quantized-mesh-v2/?key='+encodeURIComponent(key),{requestVertexNormals:true});
         if(cancelled){v.destroy();return;}
         v.terrainProvider=terrain;
         v.camera.setView({destination:C.Cartesian3.fromDegrees(stops[0].lon,stops[0].lat,stops[0].altitude),orientation:{heading:stops[0].heading,pitch:C.Math.toRadians(-58),roll:0}});
