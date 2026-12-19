@@ -1,11 +1,9 @@
 import React from "react";
+import {AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame} from "remotion";
 import {MasarRobot3DStage} from "./MasarRobot3DStage";
-import {AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame} from "remotion";
 
-const W = 1920;
+const W = 1080;
 const H = 1080;
-const CX = W / 2;
-const CY = H / 2;
 const BG = "#F4F0E7";
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
 const glide = Easing.bezier(0.16, 1, 0.3, 1);
@@ -13,107 +11,134 @@ const smooth = Easing.bezier(0.65, 0, 0.35, 1);
 const range = (frame: number, input: number[], output: number[], easing = glide) =>
   interpolate(frame, input, output, {...clamp, easing});
 
-const cursorStops = [
-  {frame: 8, x: CX + 470, y: CY + 80},
-  {frame: 34, x: CX + 390, y: CY + 42},
-  {frame: 50, x: CX + 390, y: CY + 42},
-  {frame: 68, x: CX - 390, y: CY + 34},
-  {frame: 86, x: CX - 390, y: CY + 34},
-  {frame: 104, x: CX + 8, y: CY - 350},
-  {frame: 122, x: CX + 8, y: CY - 350},
-  {frame: 142, x: CX + 28, y: CY - 54},
-  {frame: 174, x: CX + 28, y: CY - 54},
-  {frame: 190, x: CX + 28, y: CY - 54},
-];
-const clickFrames = [50, 86, 122, 174];
+const cursorFrames = [0, 50, 75, 105, 135, 165, 220, 420];
+const cursorX = [540, 1200, 1590, 810, 1208, 1228, 1228, 540];
+const cursorY = [540, 1000, 1042, 1034, 650, 946, 946, -900];
 
-function cursorPosition(frame: number) {
-  const xs = cursorStops.map((p) => p.frame);
-  const x = interpolate(frame, xs, cursorStops.map((p) => p.x), {...clamp, easing: glide});
-  const y = interpolate(frame, xs, cursorStops.map((p) => p.y), {...clamp, easing: glide});
-  return {x, y};
+function sampleCursor(frame: number) {
+  return {
+    x: interpolate(frame, cursorFrames, cursorX, {...clamp, easing: glide}),
+    y: interpolate(frame, cursorFrames, cursorY, {...clamp, easing: glide}),
+  };
 }
 
 const MasarArrowCursor: React.FC<{frame: number}> = ({frame}) => {
-  const {x, y} = cursorPosition(frame);
-  const click = clickFrames.reduce((v, at) => Math.max(v, Math.max(0, 1 - Math.abs(frame - at) / 5)), 0);
-  const opacity = range(frame, [0, 8, 184, 196], [0, 1, 1, 0]);
-  const scale = 0.92 - click * 0.16;
-  const rotation = range(frame, [8, 34, 68, 104, 142, 174], [-14, -4, 10, -8, 3, 0], smooth);
+  const {x, y} = sampleCursor(frame);
   return (
-    <div style={{position: "absolute", left: x, top: y, width: 92, height: 92,
-      transform: `translate(-50%, -50%) rotate(${rotation}deg) scale(${scale})`,
-      opacity, zIndex: 12, pointerEvents: "none",
-      filter: "drop-shadow(0 7px 13px rgba(24,83,58,.20))"}}>
-      <OffthreadVideo src={staticFile("masar/logo-head-green.webm")} muted
-        startFrom={0} playbackRate={1.15}
-        style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}/>
+    <div style={{
+      position: "absolute", left: x, top: y, width: 92, height: 92,
+      transform: "translate(-50%, -50%)",
+      zIndex: 20, pointerEvents: "none",
+      filter: "drop-shadow(0 8px 14px rgba(16,105,101,.22))",
+    }}>
+      <OffthreadVideo
+        src={staticFile("masar/logo-head-green.webm")}
+        muted loop playbackRate={1.1}
+        style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}
+      />
     </div>
   );
 };
 
 const ClickRipple: React.FC<{frame: number}> = ({frame}) => {
-  const active = clickFrames.map((at) => {
-    const local = frame - at;
-    return {local, ...cursorPosition(at)};
-  }).find((item) => item.local >= 0 && item.local <= 15);
-  if (!active) return null;
-  const progress = active.local / 15;
-  return <div style={{position: "absolute", left: active.x, top: active.y, width: 34 + progress * 70,
-    height: 34 + progress * 70, border: "3px solid rgba(38,119,76,.62)", borderRadius: "50%",
-    transform: "translate(-50%, -50%)", opacity: 1 - progress, zIndex: 11, pointerEvents: "none"}}/>;
+  const local = frame - 174;
+  if (local < 0 || local > 20) return null;
+  const p = local / 20;
+  return (
+    <div style={{
+      position: "absolute", left: 1228, top: 946,
+      width: 34 + p * 92, height: 34 + p * 92,
+      border: "2px solid rgba(16,105,101,.68)", borderRadius: "50%",
+      transform: "translate(-50%, -50%)",
+      opacity: 1 - p, zIndex: 18, pointerEvents: "none",
+      boxShadow: "0 0 26px rgba(16,105,101,.18)",
+    }}/>
+  );
+};
+
+const CameraStreaks: React.FC<{frame: number}> = ({frame}) => {
+  const reveal = range(frame, [280, 330], [0, 1], smooth);
+  const drift = range(frame, [280, 420], [-150, 180], smooth);
+  const lines = [
+    [82, 160, 2], [176, 250, 1], [282, 190, 2], [390, 310, 1],
+    [690, 220, 1], [790, 280, 2], [900, 190, 1], [1000, 260, 2],
+  ] as const;
+  return (
+    <div style={{position: "absolute", inset: 0, overflow: "hidden", opacity: reveal, pointerEvents: "none"}}>
+      {lines.map(([x, height, width], i) => (
+        <div key={i} style={{
+          position: "absolute", left: x, top: 0, width, height,
+          background: "linear-gradient(to bottom, transparent, rgba(16,105,101,.18), transparent)",
+          transform: `translateY(${drift + (i % 3) * 38}px)`,
+          opacity: 0.65,
+        }}/>
+      ))}
+    </div>
+  );
 };
 
 export const MasarRobotArrowFilm: React.FC = () => {
   const f = useCurrentFrame();
-  const robotOpacity = range(f, [184, 218], [1, 0], glide);
-  const robotScale = range(f, [168, 184, 218], [1, 1.035, 0.025], glide);
-  const robotDrop = range(f, [184, 218], [0, 430], glide);
-  const impact = range(f, [170, 171, 173, 175, 179, 184, 190], [0, -11, 8, -4, 2, -1, 0], smooth);
-  const cameraPush = range(f, [0, 174, 260, 360], [1, 1.018, 1.03, 1.015]);
-  const cameraScale = cameraPush + Math.abs(impact) * 0.0004;
 
-  const symbolIn = range(f, [188, 202], [0, 1]);
-  const symbolOut = range(f, [230, 244], [1, 0]);
-  const logoIn = range(f, [238, 258], [0, 1]);
-  const logoSettle = range(f, [238, 260, 276], [0.965, 1.012, 1]);
-  const shine = range(f, [292, 322], [0, 1], smooth);
-  const shineX = range(f, [292, 322], [-900, 900], Easing.inOut(Easing.quad));
+  // The camera is a single continuous rig: it first travels with the arrow to the robot,
+  // locks onto the robot during the interaction, then follows the arrow upward on exit.
+  const cameraX = range(f, [0, 50, 220, 420], [0, 660, 660, 0], smooth);
+  const cameraY = range(f, [0, 50, 220, 420], [0, 460, 460, -1440], smooth);
+  const shake = range(f, [170, 172, 175, 180, 188], [0, -4, 3, -1, 0], smooth);
+  const cameraScale = range(f, [0, 50, 174, 188, 420], [1.08, 1, 1.012, 1, 1.035], smooth);
 
-  return <AbsoluteFill style={{background: BG, overflow: "hidden"}}>
-    <AbsoluteFill style={{background: BG,
-      transform: `translate3d(${impact}px, ${impact * 0.14}px, 0) scale(${cameraScale})`,
-      transformOrigin: "50% 50%"}}>
-      <div style={{position: "absolute", left: CX - 540, top: 0, width: 1080, height: 1080,
-        overflow: "hidden", opacity: robotOpacity,
-        transform: `translateY(${robotDrop}px) scale(${robotScale})`, transformOrigin: "50% 50%"}}>
-        <MasarRobot3DStage/>
-      </div>
+  // The same robot enters with the camera, drops away after the click, then re-enters
+  // from the lower edge while the camera continues its upward tracking move.
+  const robotTop = range(f, [0, 50, 220, 240, 360, 420], [780, 460, 460, 1160, 430, -660], smooth);
+  const robotOpacity = range(f, [0, 50, 218, 240, 370, 420], [0.35, 1, 1, 0, 0, 0.35], smooth);
 
-      <div style={{position: "absolute", left: CX - 96, top: CY - 96, width: 192, height: 192,
-        opacity: symbolIn * symbolOut, display: "flex", alignItems: "center", justifyContent: "center",
-        pointerEvents: "none"}}>
-        <OffthreadVideo src={staticFile("masar/logo-head-green.webm")} muted
-          style={{width: "100%", height: "100%", objectFit: "contain"}}/>
-      </div>
+  const logoReveal = range(f, [188, 236], [0, 1], glide);
+  const logoHold = range(f, [280, 360], [1, 0], smooth);
+  const logoTop = range(f, [280, 360], [820, 1800], smooth);
+  const logoScale = range(f, [188, 236, 252], [0.88, 1.035, 1], smooth);
+  const shine = range(f, [238, 272], [0, 1], smooth);
+  const shineX = range(f, [238, 272], [-760, 760], Easing.inOut(Easing.quad));
 
-      <div style={{position: "absolute", left: CX - 390, top: CY - 170, width: 780, height: 340,
-        opacity: logoIn, transform: `scale(${logoSettle})`,
-        display: "flex", alignItems: "center", justifyContent: "center"}}>
-        <Img src={staticFile("masar/logo-green.png")}
-          style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}/>
-        <Sequence from={238} durationInFrames={122}>
-          <OffthreadVideo src={staticFile("masar/logo-head-green.webm")} muted
-            style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain"}}/>
-        </Sequence>
-        <div style={{position: "absolute", inset: 0, pointerEvents: "none", opacity: shine,
-          background: "linear-gradient(112deg, transparent 34%, rgba(255,255,255,.82) 49%, transparent 63%)",
-          mixBlendMode: "screen", transform: `translateX(${shineX}px)`}}/>
-      </div>
-      <ClickRipple frame={f}/>
-      <MasarArrowCursor frame={f}/>
+  return (
+    <AbsoluteFill style={{backgroundColor: BG, overflow: "hidden"}}>
+      <AbsoluteFill style={{
+        background: "radial-gradient(ellipse at 50% 47%, rgba(255,255,255,.92) 0%, rgba(244,240,231,.98) 62%, #eee8dc 100%)",
+      }}/>
+      <AbsoluteFill style={{
+        transform: `translate3d(${-cameraX + shake}px, ${-cameraY + shake * 0.22}px, 0) scale(${cameraScale})`,
+        transformOrigin: "50% 50%",
+      }}>
+        <div style={{
+          position: "absolute", left: 660, top: robotTop, width: W, height: H,
+          opacity: robotOpacity, overflow: "hidden",
+        }}>
+          <MasarRobot3DStage/>
+        </div>
+
+        <div style={{
+          position: "absolute", left: 860, top: logoTop, width: 680, height: 360,
+          opacity: logoReveal * logoHold,
+          transform: `scale(${logoScale})`,
+          transformOrigin: "50% 50%",
+          clipPath: `inset(${(1 - logoReveal) * 100}% 0 0 0)`,
+          filter: "drop-shadow(0 18px 28px rgba(16,105,101,.10))",
+          pointerEvents: "none",
+        }}>
+          <Img
+            src={staticFile("masar/logo-green.png")}
+            style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain"}}
+          />
+          <div style={{
+            position: "absolute", inset: 0, opacity: shine,
+            background: "linear-gradient(112deg, transparent 34%, rgba(255,255,255,.9) 49%, transparent 63%)",
+            mixBlendMode: "screen", transform: `translateX(${shineX}px)`,
+          }}/>
+        </div>
+
+        <ClickRipple frame={f}/>
+        <MasarArrowCursor frame={f}/>
+      </AbsoluteFill>
+      <CameraStreaks frame={f}/>
     </AbsoluteFill>
-  </AbsoluteFill>;
+  );
 };
-
-// Masar brand palette: warm cream field, original green logo and transparent robot/mark assets.
