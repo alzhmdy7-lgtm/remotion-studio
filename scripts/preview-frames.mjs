@@ -47,7 +47,7 @@ for (const frame of frames) {
   const out = path.join(outDir, `frame-${String(frame).padStart(5, '0')}.png`);
   const result = spawnSync(
     'npx',
-    ['remotion', 'still', entry, composition, out, `--frame=${frame}`, '--gl=swangle'],
+    ['remotion', 'still', entry, composition, out, `--frame=${frame}`, '--gl=angle'],
     {stdio: 'inherit', shell: process.platform === 'win32'},
   );
   if (result.status !== 0) {
