@@ -1,5 +1,6 @@
 import React from "react";
 import {AbsoluteFill, Easing, interpolate, useCurrentFrame} from "remotion";
+import {MasarRobot3DStage} from "./MasarRobot3DStage";
 
 const W=1080, H=1920, GREEN="#176B50", DEEP="#0D5944", GOLD="#D9AA32";
 const clamp={extrapolateLeft:"clamp" as const,extrapolateRight:"clamp" as const};
@@ -8,31 +9,6 @@ const smooth=Easing.bezier(.65,0,.35,1);
 const v=(f:number,a:number,b:number,x:number,y:number,e=ease)=>interpolate(f,[a,b],[x,y],{...clamp,easing:e});
 const arch="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z";
 
-function Robot({f}:{f:number}){
- const blink=(f%96>88&&f%96<94)?0.12:1;
- const bob=Math.sin(f*.11)*7;
- return <svg viewBox="0 0 440 560" width="440" height="560" style={{overflow:"visible"}}>
-  <ellipse cx="220" cy="535" rx="125" ry="18" fill="#164D3D" opacity=".12"/>
-  <g transform={`translate(0 ${bob})`}>
-   <path d="M220 42 L220 12" stroke={GOLD} strokeWidth="9" strokeLinecap="round"/>
-   <circle cx="220" cy="9" r="12" fill={GOLD}/>
-   <path d="M122 145 Q112 70 220 66 Q328 70 318 145 L308 242 Q300 280 220 282 Q140 280 132 242Z" fill={GREEN} stroke={DEEP} strokeWidth="9"/>
-   <rect x="145" y="119" width="150" height="92" rx="42" fill="#EAF5EF"/>
-   <g opacity={blink} fill={DEEP}><ellipse cx="184" cy="163" rx="15" ry="22"/><ellipse cx="256" cy="163" rx="15" ry="22"/></g>
-   <circle cx="188" cy="155" r="5" fill="white"/><circle cx="260" cy="155" r="5" fill="white"/>
-   <path d="M197 191 Q220 207 243 191" fill="none" stroke={GOLD} strokeWidth="7" strokeLinecap="round"/>
-   <path d="M155 270 Q220 246 285 270 L305 407 Q220 450 135 407Z" fill="#F5F7F4" stroke={GREEN} strokeWidth="10"/>
-   <path d="M179 303 L261 303 L270 362 L170 362Z" fill="#DDEDE5" stroke={GREEN} strokeWidth="6"/>
-   <path d="M194 326 L246 326" stroke={GOLD} strokeWidth="8" strokeLinecap="round"/>
-   <circle cx="220" cy="385" r="14" fill={GOLD}/>
-   <path d="M135 294 Q92 312 78 370" fill="none" stroke={GREEN} strokeWidth="22" strokeLinecap="round"/>
-   <path d="M305 294 Q348 312 362 370" fill="none" stroke={GREEN} strokeWidth="22" strokeLinecap="round"/>
-   <circle cx="75" cy="380" r="20" fill={GOLD}/><circle cx="365" cy="380" r="20" fill={GOLD}/>
-   <path d="M178 420 L158 492 M262 420 L282 492" stroke={GREEN} strokeWidth="26" strokeLinecap="round"/>
-   <path d="M128 504 L178 504 M262 504 L312 504" stroke={DEEP} strokeWidth="20" strokeLinecap="round"/>
-  </g>
- </svg>;
-}
 
 function Cursor({x,y,scale=1,opacity=1}:{x:number;y:number;scale?:number;opacity?:number}){
  return <div style={{position:"absolute",left:x,top:y,width:200,height:230,transform:`translate(-50%,-50%) scale(${scale})`,opacity,zIndex:30,filter:"drop-shadow(0 12px 18px #164d3d22)"}}>
@@ -78,7 +54,7 @@ export const MasarRobotArrowFilm:React.FC=()=>{
  const camera=v(f,0,52,720,0,ease)+v(f,274,419,0,-720,ease);
  return <AbsoluteFill style={{background:"#fff",overflow:"hidden"}}>
   <div style={{position:"absolute",inset:-80,transform:`translateY(${camera}px)`,background:"radial-gradient(ellipse at 50% 48%,#e9f3ee 0%,#fff 62%)"}}/>
-  <div style={{position:"absolute",left:W/2-220,top:robotY+420,width:440,height:560,opacity:robotFade*(1-robotOut),transform:`scale(${robotScale})`,transformOrigin:"50% 50%",zIndex:10}}><Robot f={f}/></div>
+  <div style={{position:"absolute",inset:0,opacity:robotFade*(1-robotOut),transform:`translateY(${robotIn}px) scale(${robotScale})`,transformOrigin:"50% 50%",zIndex:10,pointerEvents:"none"}}><MasarRobot3DStage/></div>
   <div style={{position:"absolute",inset:0,transform:`translateY(${logoOut}px)`,opacity:logoFade}}><Wordmark f={f}/></div>
   <Cursor x={cursorX} y={cursorY} scale={1-click*.09} opacity={archFade*cursorOut}/>
   {f>258&&f<330?<div style={{position:"absolute",left:cx-100,top:cy-115,width:200,height:230,opacity:v(f,258,290,0,1)*v(f,310,330,1,0),zIndex:32}}><svg viewBox="0 0 200 230" width="200" height="230"><path d={arch} fill={GREEN}/></svg></div>:null}
