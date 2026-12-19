@@ -11,7 +11,8 @@ const stops = [
   {name:'اليمن', sub:'مسار… اكتشف اليمن، حكايةً بعد حكاية', lon:47.2, lat:15.4, altitude:1450000, heading:0.12},
 ];
 
-// Camera transitions follow a small set of real Yemen geographic anchors.\nconst ease = (v:number) => Easing.bezier(0.16,1,0.3,1)(v);
+// Camera transitions follow a small set of real Yemen geographic anchors.
+const ease = (v:number) => Easing.bezier(0.16,1,0.3,1)(v);
 
 export const YemenDiscoverFilm: React.FC = () => {
   const frame = useCurrentFrame();
@@ -36,7 +37,7 @@ export const YemenDiscoverFilm: React.FC = () => {
 
   useEffect(()=>{
     let cancelled=false;
-    const fail=(message:string)=>{if(!cancelled){setFailed(message);cancelRender(handle,new Error(message));}};
+    const fail=(message:string)=>{if(!cancelled){setFailed(message);cancelRender(handle);}};
     if(!key){fail('MAPTILER_API_KEY is missing from GitHub Actions secrets.');return;}
     const boot=async()=>{
       try{
