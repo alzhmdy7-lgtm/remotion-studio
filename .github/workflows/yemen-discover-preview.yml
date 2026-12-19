@@ -1,0 +1,50 @@
+name: Yemen Discover Film - Typecheck and 20 Frame Preview
+
+on:
+  push:
+    branches: [yemen-discover-film]
+    paths:
+      - 'src/yemen/**'
+      - 'src/Root.tsx'
+      - 'src/index.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'scripts/preview-frames.mjs'
+      - 'scripts/contact-sheet.mjs'
+      - '.github/workflows/yemen-discover-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: yemen-discover-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: TypeScript validation
+        run: npm run typecheck
+      - name: Verify Remotion composition registration
+        run: npm run compositions
+      - name: Render 20 preview frames only
+        run: |
+          npm run render:preview -- --composition=YemenDiscoverFilm --duration=600 --count=20
+          node scripts/contact-sheet.mjs previews/YemenDiscoverFilm
+      - name: Upload preview frames and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: yemen-discover-film-20-frame-review
+          path: previews/YemenDiscoverFilm/
+          if-no-files-found: error
+          retention-days: 7
