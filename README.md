@@ -46,7 +46,7 @@ npm run inspect -- .\renders\output.mp4
 يتطلب ذلك وجود `ffprobe` في PATH. تظهر رسالة خطأ صريحة إذا لم يكن متاحاً أو فشل الفحص.
 
 ## GitHub Actions
-Workflow الفحص يعمل على Pull Requests ويدوياً. Workflow المعاينة منفصل ويُشغّل يدوياً بعد تحديد Composition ومدته وعدد الإطارات؛ يرفع صور PNG وContact Sheet كـ Artifacts. لا يوجد رندر نهائي تلقائي.
+Workflow الفحص يعمل على Pull Requests وعمليات الدفع إلى فرع التهيئة. Workflow المعاينة منفصل ويُشغّل يدوياً من تبويب Actions عبر `Remotion Preview Frames`؛ حدّد Composition ومدته وعدد الإطارات، أو أدخل أرقام إطارات مخصصة مفصولة بفواصل لتغطية انتقالات محددة. يرفع صور PNG وContact Sheet وملف `frames.json` كـ Artifact لمدة 7 أيام. لا يوجد رندر نهائي تلقائي.
 
 ## الأصول
 - `public/fonts`: الخطوط المرخصة محلياً.
