@@ -3,7 +3,6 @@ import {Audio} from "@remotion/media";
 import {
   AbsoluteFill,
   Easing,
-  Img,
   interpolate,
   staticFile,
   useCurrentFrame,
@@ -11,7 +10,6 @@ import {
 import {MasarRobot3DStage} from "./MasarRobot3DStage";
 
 const WIDTH = 1080;
-const HEIGHT = 1920;
 const CENTER_X = WIDTH / 2;
 const CENTER_Y = HEIGHT / 2;
 const GREEN = "#176B50";
@@ -27,10 +25,6 @@ const S_CUT_PATH =
 
 const phase = {
   approach: [0, 54],
-  exploreRight: [68, 84],
-  exploreLeft: [84, 100],
-  exploreAbove: [100, 116],
-  returnToRobot: [116, 150],
   robotReveal: [150, 202],
   logoReveal: [164, 222],
   sWipe: [222, 260],
