@@ -78,3 +78,34 @@ test("the visual preview workflow cannot render frames on ordinary pushes", () =
 test("the composition includes the generated Masar sound-effects track", () => {
   assert.match(film, /staticFile\("audio\/masar-sfx\.wav"\)/);
 });
+
+test("cursor search route visits right, left, above, then robot centre", () => {
+  assert.match(film, /frame: 68, x: CENTER_X \+ 225/);
+  assert.match(film, /frame: 100, x: CENTER_X - 225/);
+  assert.match(film, /frame: 132, x: CENTER_X, y: CENTER_Y - 235/);
+  assert.match(film, /frame: 150, x: CENTER_X, y: CENTER_Y/);
+});
+
+test("cursor shape has no legacy overlay component", () => {
+  assert.doesNotMatch(film, /SBrandWipe/);
+  assert.doesNotMatch(film, /strokeDasharray="1".*fill="none"/);
+});
+
+test("logo moves down and fades during the exit", () => {
+  assert.match(film, /\[0, 1280\]/);
+  assert.match(film, /\[278, 340\], \[1, 0\]/);
+});
+
+test("the robot does not have an exit-phase re-entry branch", () => {
+  assert.equal((film.match(/MasarRobot3DStage/g) || []).length, 2);
+  assert.match(film, /frame < 202 \? robotArrivalOpacity \* robotFade : 0/);
+});
+
+test("relaunch reverses the S mask and rebuilds the full arch", () => {
+  assert.match(film, /valueAt\(frame, \[278, 330\], \[1, 0\], ease\)/);
+  assert.match(film, /const exitSlot = valueAt\(frame, phase\.relaunch, \[0, 1\], ease\)/);
+});
+
+test("no voiceover asset is introduced into the composition", () => {
+  assert.doesNotMatch(film, /voiceover|narration|elevenlabs/i);
+});
