@@ -76,7 +76,7 @@ jobs:
           fi
           node scripts/contact-sheet.mjs "previews/$COMPOSITION"
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch'
+        if: success()
         with:
           name: masar-robot-arrow-visual-review
           path: previews/MasarRobotArrowFilm/
