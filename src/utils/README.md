@@ -3,6 +3,7 @@
 - `../assets/asset-path.ts`: safe `public/` asset resolution through Remotion.
 - `../audio/CaptionTrack.tsx`: timed word captions with active-word highlighting.
 - `../components/Layer.tsx`: positioned visual layer primitive.
+- `../components/SvgGeometry.tsx`: frame-driven SVG geometry primitives.
 - `../components/SceneTimeline.tsx`: mounts scene components at absolute frame positions.
 - `../utils/math.ts`: clamp, interpolation and range mapping.
 - `../effects/SceneTransition.tsx`: frame-driven fade and directional scene entrance/exit.
