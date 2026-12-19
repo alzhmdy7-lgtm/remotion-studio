@@ -4,6 +4,7 @@ import {StudioStarter} from "./Video";
 import {MasarRobotArrowFilm} from "./masar/MasarRobotArrowFilm";
 import {DEFAULT_VIDEO} from "./video-config";
 import {YemenDiscoverFilm} from "./yemen/YemenDiscoverFilm";
+import {YemenDiscoverFilmCandidate} from "./yemen/YemenDiscoverFilmCandidate";
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -26,6 +27,14 @@ export const RemotionRoot: React.FC = () => (
     <Composition
       id="YemenDiscoverFilm"
       component={YemenDiscoverFilm}
+      durationInFrames={600}
+      fps={30}
+      width={1920}
+      height={1080}
+    />
+    <Composition
+      id="YemenDiscoverFilmCandidate"
+      component={YemenDiscoverFilmCandidate}
       durationInFrames={600}
       fps={30}
       width={1920}
