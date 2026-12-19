@@ -22,7 +22,8 @@ export const YemenDiscoverFilm: React.FC = () => {
   const [ready,setReady] = useState(false);
   const [failed,setFailed] = useState('');
   const handle = useMemo(()=>delayRender('Loading real Yemen terrain and satellite imagery'),[]);
-  const key = process.env.REMOTION_MAPTILER_API_KEY || '';
+  // Public MapTiler browser key, intentionally committed per project owner's request.
+const key = 'JspIIE1nC6sLZ3kr2glh';
   const seconds = frame/fps;
   const segment = Math.min(stops.length-2,Math.floor(seconds/4));
   const local = ease(Math.max(0,Math.min(1,(seconds-segment*4)/4)));
