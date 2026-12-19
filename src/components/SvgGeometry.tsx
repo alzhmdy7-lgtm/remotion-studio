@@ -38,10 +38,10 @@ export const SvgGeometry: React.FC<SvgGeometryProps> = (props) => {
   const enter=durationInFrames===undefined?1:interpolate(frame,[delay,delay+durationInFrames],[0,1],{
     extrapolateLeft:'clamp',extrapolateRight:'clamp',
   });
-  const exit=exitInFrames===0?1:interpolate(frame,[
-    (durationInFrames===undefined?delay:delay+durationInFrames)+exitInFrames,
-    (durationInFrames===undefined?delay:delay+durationInFrames)+exitInFrames+1,
-  ],[1,0],{extrapolateLeft:'clamp',extrapolateRight:'clamp'});
+  const exitStart=durationInFrames===undefined?delay:delay+durationInFrames;
+  const exit=exitInFrames===0?1:interpolate(frame,[exitStart,exitStart+exitInFrames],[1,0],{
+    extrapolateLeft:'clamp',extrapolateRight:'clamp',
+  });
   const common={stroke,strokeWidth,fill,strokeLinecap:lineCap,strokeLinejoin:lineJoin,
     opacity:opacity*enter*exit,transform:`rotate(${rotate}) scale(${scale})`,
     transformOrigin:'center'};
