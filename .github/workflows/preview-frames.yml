@@ -28,12 +28,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - run: npm ci
+          node-version-file: .nvmrc
       - name: Render preview stills only
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+          DURATION: ${{ inputs.duration }}
+          COUNT: ${{ inputs.count }}
         run: |
-          node scripts/preview-frames.mjs --composition="${{ inputs.composition }}" --duration="${{ inputs.duration }}" --count="${{ inputs.count }}"
-          node scripts/contact-sheet.mjs "previews/${{ inputs.composition }}"
+          npm ci
+          node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --count="$COUNT"
+          node scripts/contact-sheet.mjs "previews/$COMPOSITION"
       - uses: actions/upload-artifact@v4
         with:
           name: remotion-previews-${{ inputs.composition }}
