@@ -8,9 +8,11 @@ const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
 }));
 const composition = args.composition || 'StudioStarter';
 const duration = Number(args.duration || 180);
-const count = Math.max(2, Math.min(60, Number(args.count || 20)));
+const count = Number(args.count || 20);
 const entry = args.entry || 'src/index.ts';
+if (!/^[A-Za-z0-9_-]+$/.test(composition)) throw new Error('--composition may contain only letters, numbers, underscores, and hyphens.');
 if (!Number.isInteger(duration) || duration < 2) throw new Error('--duration must be an integer >= 2 (in frames).');
+if (!Number.isInteger(count) || count < 2 || count > 60) throw new Error('--count must be an integer between 2 and 60.');
 const outDir = path.resolve('previews', composition);
 await mkdir(outDir, {recursive:true});
 const frames = Array.from({length:count}, (_,i) => Math.round(i*(duration-1)/(count-1)));
