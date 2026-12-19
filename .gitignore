@@ -1,0 +1,12 @@
+node_modules/
+build/
+renders/*
+!renders/.gitkeep
+previews/*
+!previews/.gitkeep
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
