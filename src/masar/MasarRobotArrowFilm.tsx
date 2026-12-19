@@ -57,7 +57,7 @@ function pointAt(frame: number) {
   };
 }
 
-function valueAt(frame: number, input: readonly [number, number], output: readonly [number, number], easing = ease) {
+function valueAt(frame: number, input: readonly number[], output: readonly number[], easing = ease) {
   return interpolate(frame, input, output, {...clamp, easing});
 }
 
