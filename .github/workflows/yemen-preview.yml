@@ -29,12 +29,12 @@ jobs:
         run: npm run typecheck
       - name: Render 20 preview frames only
         env:
-          MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
+          REMOTION_MAPTILER_API_KEY: ${{ secrets.MAPTILER_API_KEY }}
           COMPOSITION: YemenDiscoverFilm
           DURATION: "600"
           FRAMES: "0,31,63,94,126,157,189,220,252,283,315,346,378,409,441,472,504,535,567,599"
         run: |
-          test -n "$MAPTILER_API_KEY"
+          test -n "$REMOTION_MAPTILER_API_KEY"
           node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --frames="$FRAMES"
           node scripts/contact-sheet.mjs "previews/$COMPOSITION"
       - uses: actions/upload-artifact@v4
