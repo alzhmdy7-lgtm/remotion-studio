@@ -1,6 +1,6 @@
 import React from "react";
 import {Audio} from "@remotion/media";
-import {MasarRobot3DStage} from "./masar/MasarRobot3DStage";
+import {MasarRobot3DStage} from "./MasarRobot3DStage";
 import {
   AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame,
 } from "remotion";
