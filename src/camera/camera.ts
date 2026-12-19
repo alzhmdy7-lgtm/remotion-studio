@@ -27,8 +27,12 @@ export type CameraKeyframe = {frame: number} & CameraTransform;
 /** Linear interpolation between ordered camera keyframes; easing can be applied before calling. */
 export const interpolateCamera = (frame: number, keyframes: readonly CameraKeyframe[]): Required<CameraTransform> => {
   if (keyframes.length === 0) throw new Error('At least one camera keyframe is required');
-  if (keyframes.some((key, index) => !Number.isFinite(key.frame) || (index > 0 && key.frame <= keyframes[index - 1].frame))) {
-    throw new Error('Camera keyframes must have strictly increasing finite frame values');
+  if (!Number.isFinite(frame)) throw new Error('Camera frame must be finite');
+  if (keyframes.some((key, index) => !Number.isFinite(key.frame) ||
+    [key.x,key.y,key.scale,key.rotate,key.z].some((value) => value !== undefined && !Number.isFinite(value)) ||
+    (key.scale !== undefined && key.scale <= 0) ||
+    (index > 0 && key.frame <= keyframes[index - 1].frame))) {
+    throw new Error('Camera keyframes must have finite values, positive scales, and strictly increasing frames');
   }
   const first = keyframes[0];
   const last = keyframes[keyframes.length - 1];
