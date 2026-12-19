@@ -1,6 +1,7 @@
 import React from 'react';
 import {Composition} from 'remotion';
 import {StudioStarter} from './Video';
+import {MasarRobotArrowFilm} from './masar/MasarRobotArrowFilm';
 import {DEFAULT_VIDEO} from './video-config';
 
 export const RemotionRoot: React.FC = () => (
@@ -12,6 +13,14 @@ export const RemotionRoot: React.FC = () => (
       fps={DEFAULT_VIDEO.fps}
       width={DEFAULT_VIDEO.width}
       height={DEFAULT_VIDEO.height}
+    />
+    <Composition
+      id="MasarRobotArrowFilm"
+      component={MasarRobotArrowFilm}
+      durationInFrames={360}
+      fps={30}
+      width={1920}
+      height={1080}
     />
   </>
 );

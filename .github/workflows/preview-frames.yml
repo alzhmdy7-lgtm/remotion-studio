@@ -1,47 +1,72 @@
-name: Remotion Preview Frames
+name: Masar Robot Arrow - Visual Review (20 Frames)
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/masar/**'
+      - 'src/Root.tsx'
+      - 'public/masar/**'
+      - 'scripts/preview-frames.mjs'
+      - '.github/workflows/preview-frames.yml'
+      - 'package.json'
   workflow_dispatch:
     inputs:
       composition:
         description: Composition ID
         required: true
-        default: StudioStarter
+        default: MasarRobotArrowFilm
         type: string
       duration:
         description: Duration in frames
         required: true
-        default: "180"
+        default: "360"
         type: string
       count:
-        description: Number of evenly spaced preview frames (2-60)
+        description: Number of preview frames
         required: true
         default: "20"
         type: string
       frames:
-        description: Optional comma-separated custom frame numbers (overrides count)
+        description: Optional comma-separated frame numbers
         required: false
-        default: ""
+        default: "0,20,42,50,60,72,86,96,108,122,132,150,165,174,184,202,220,244,270,320"
         type: string
 permissions:
   contents: read
-  actions: read
+concurrency:
+  group: masar-robot-arrow-preview-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   preview:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
-      - name: Render preview stills only
-        env:
-          COMPOSITION: ${{ inputs.composition }}
-          DURATION: ${{ inputs.duration }}
-          COUNT: ${{ inputs.count }}
-          FRAMES: ${{ inputs.frames }}
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Verify original Masar assets
         run: |
-          npm ci
+          test -s src/masar/MasarRobotArrowFilm.tsx
+          test -s src/masar/MasarRobot3DStage.tsx
+          test -s src/masar/MasarRobot3D.source.js
+          test -s public/masar/logo-green.png
+          test -s public/masar/logo-white.png
+          test -s public/masar/logo-head-green.webm
+          test -s public/masar/logo-head-white.webm
+          test -s public/masar/robot-logo.svg
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Render 20 preview frames only
+        env:
+          COMPOSITION: ${{ github.event.inputs.composition || 'MasarRobotArrowFilm' }}
+          DURATION: ${{ github.event.inputs.duration || '360' }}
+          COUNT: ${{ github.event.inputs.count || '20' }}
+          FRAMES: ${{ github.event.inputs.frames || '0,20,42,50,60,72,86,96,108,122,132,150,165,174,184,202,220,244,270,320' }}
+        run: |
           if [ -n "$FRAMES" ]; then
             node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --frames="$FRAMES"
           else
@@ -50,7 +75,7 @@ jobs:
           node scripts/contact-sheet.mjs "previews/$COMPOSITION"
       - uses: actions/upload-artifact@v4
         with:
-          name: remotion-previews-${{ inputs.composition }}
-          path: previews/${{ inputs.composition }}/
+          name: masar-robot-arrow-visual-review
+          path: previews/MasarRobotArrowFilm/
           if-no-files-found: error
           retention-days: 7
