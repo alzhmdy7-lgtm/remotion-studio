@@ -132,8 +132,8 @@ export const MasarRobotArrowFilm: React.FC = () => {
 
   // The camera is a single continuous rig: it first travels with the arrow to the robot,
   // locks onto the robot during the interaction, then follows the arrow upward on exit.
-  const cameraX = range(f, [0, 50, 220, 420], [0, 660, 660, 0], smooth);
-  const cameraY = range(f, [0, 50, 220, 420], [0, 460, 460, -1440], smooth);
+  const cameraX = range(f, [0, 50, 280, 420], [0, 660, 660, 0], smooth);
+  const cameraY = range(f, [0, 50, 280, 420], [0, 460, 460, -1440], smooth);
   const shake = range(f, [170, 172, 175, 180, 188], [0, -4, 3, -1, 0], smooth);
   const cameraScale = range(f, [0, 50, 174, 188, 420], [1.08, 1, 1.012, 1, 1.035], smooth);
 
@@ -142,7 +142,7 @@ export const MasarRobotArrowFilm: React.FC = () => {
   const robotTop = range(f, [0, 50, 220, 240, 360, 420], [780, 460, 460, 1160, 430, -660], smooth);
   const robotOpacity = range(f, [0, 50, 218, 240, 370, 420], [0.35, 1, 1, 0, 0, 0.35], smooth);
 
-  const logoReveal = range(f, [188, 236], [0, 1], glide);
+  const logoReveal = range(f, [240, 280], [0, 1], glide);
   const logoHold = range(f, [280, 360], [1, 0], smooth);
   const logoTop = range(f, [280, 360], [820, 1800], smooth);
   const logoScale = range(f, [188, 236, 252], [0.88, 1.035, 1], smooth);
