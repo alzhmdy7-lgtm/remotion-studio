@@ -38,7 +38,7 @@ if (frames.length < 2) {
 const outDir = path.resolve('previews', composition);
 await mkdir(outDir, {recursive: true});
 for (const existing of await readdir(outDir)) {
-  if (/^frame-\\d+\\.png$/.test(existing) || existing === 'frames.json' || existing === 'contact-sheet.svg') {
+  if (/^frame-\d+\.png$/.test(existing) || existing === 'frames.json' || existing === 'contact-sheet.svg') {
     await unlink(path.join(outDir, existing));
   }
 }
@@ -57,6 +57,6 @@ for (const frame of frames) {
 
 await writeFile(
   path.join(outDir, 'frames.json'),
-  JSON.stringify({composition, durationInFrames: duration, frames}, null, 2) + '\\n',
+  JSON.stringify({composition, durationInFrames: duration, frames}, null, 2) + '\n',
 );
 console.log(`Created ${frames.length} unique preview frames in ${outDir}`);
