@@ -47,7 +47,7 @@ const MasarArrowCursor: React.FC<{frame: number}> = ({frame}) => {
       filter: "drop-shadow(0 7px 13px rgba(24,83,58,.20))"}}>
       <OffthreadVideo src={staticFile("masar/logo-head-green.webm")} muted
         startFrom={0} playbackRate={1.15}
-        style={{width: "100%", height: "100%", objectFit: "contain"}}/>
+        style={{width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}/>
     </div>
   );
 };
@@ -101,7 +101,7 @@ export const MasarRobotArrowFilm: React.FC = () => {
         opacity: logoIn, transform: `scale(${logoSettle})`,
         display: "flex", alignItems: "center", justifyContent: "center"}}>
         <Img src={staticFile("masar/logo-green.png")}
-          style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain"}}/>
+          style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", mixBlendMode: "screen"}}/>
         <Sequence from={238} durationInFrames={122}>
           <OffthreadVideo src={staticFile("masar/logo-head-green.webm")} muted
             style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain"}}/>
