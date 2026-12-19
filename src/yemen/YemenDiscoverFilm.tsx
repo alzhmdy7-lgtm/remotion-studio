@@ -120,9 +120,10 @@ function addYemenMap(group:THREE.Group){
   rim.rotation.x=-Math.PI/2;rim.position.y=1.22;group.add(rim);
   const pin=new THREE.Mesh(new THREE.SphereGeometry(.34,24,16),new THREE.MeshBasicMaterial({color:'#e4bd70'}));pin.position.set(-.5,3.1,-.5);group.add(pin);
 }
+function seeded(index:number){const v=Math.sin(index*127.1+311.7)*43758.5453;return v-Math.floor(v);}
 function addStars(scene:THREE.Scene){
   const geo=new THREE.BufferGeometry(),arr:number[]=[];
-  for(let i=0;i<650;i++){arr.push((Math.random()-.5)*220,(Math.random()-.5)*110+30,(Math.random()-.5)*180);}
+  for(let i=0;i<650;i++){arr.push((seeded(i*3)-.5)*220,(seeded(i*3+1)-.5)*110+30,(seeded(i*3+2)-.5)*180);}
   geo.setAttribute('position',new THREE.Float32BufferAttribute(arr,3));
   scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:'#d8c49c',size:.12,transparent:true,opacity:.7})));
 }
@@ -140,7 +141,7 @@ function createWorld(){
   const shibam=new THREE.Group();shibam.position.set(0,-.3,0);scene.add(shibam);shibam.add(makeTerrain('valley'));addShibam(shibam);
   const socotra=new THREE.Group();socotra.position.set(0,-.25,0);scene.add(socotra);socotra.add(makeTerrain('island'));addDragonTrees(socotra);
   const clouds=new THREE.Group();scene.add(clouds);
-  for(let i=0;i<13;i++){const cloud=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshStandardMaterial({color:'#e5e5d7',transparent:true,opacity:.12,roughness:1}));cloud.scale.set(5+Math.random()*5,.35,1.7);cloud.position.set((Math.random()-.5)*90,8+Math.random()*10,(Math.random()-.5)*75);clouds.add(cloud);}
+  for(let i=0;i<13;i++){const cloud=new THREE.Mesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshStandardMaterial({color:'#e5e5d7',transparent:true,opacity:.12,roughness:1}));cloud.scale.set(5+seeded(i*4)*5,.35,1.7);cloud.position.set((seeded(i*4+1)-.5)*90,8+seeded(i*4+2)*10,(seeded(i*4+3)-.5)*75);clouds.add(cloud);}
   return {scene,camera,renderer,mapGroup,high,shibam,socotra,clouds};
 }
 export const YemenDiscoverFilm:React.FC=()=>{
