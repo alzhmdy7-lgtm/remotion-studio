@@ -192,6 +192,7 @@ export const MasarRobotArrowFilm: React.FC = () => {
   const robotDrop = valueAt(frame, phase.robotReveal, [0, 1150], ease);
   const robotShrink = valueAt(frame, phase.robotReveal, [1, 0.035], softEase);
   const robotFade = valueAt(frame, [188, 202], [1, 0], softEase);
+  const robotArrivalOpacity = valueAt(frame, [40, 54], [0, 1], ease);
 
   const exitRobotY = valueAt(frame, phase.relaunch, [-1120, 0], ease);
   const exitRobotOpacity = valueAt(frame, [278, 300], [0, 1], ease);
@@ -200,15 +201,14 @@ export const MasarRobotArrowFilm: React.FC = () => {
 
   const logoIn = valueAt(frame, phase.logoReveal, [0, 1], ease);
   const logoScale = valueAt(frame, phase.logoReveal, [0.28, 1], softEase);
-  const logoOut = valueAt(frame, [252, 278], [1, 0], ease);
-  const logoOpacity = frame < 278 ? logoIn * logoOut : exitLogoOpacity;
+  const logoOpacity = frame < 278 ? logoIn : exitLogoOpacity;
   const logoY = frame < 278 ? 0 : exitLogoY;
   const shine = valueAt(frame, [238, 268], [0, 1], softEase);
   const shineX = valueAt(frame, [238, 268], [-950, 950], Easing.inOut(Easing.quad));
 
   const robotTop = frame < 278 ? 420 + arrival + robotDrop : 420 + exitRobotY;
   const robotScale = frame < 278 ? robotShrink : 1;
-  const robotOpacity = frame < 278 ? robotFade : exitRobotOpacity;
+  const robotOpacity = frame < 278 ? robotArrivalOpacity * robotFade : exitRobotOpacity;
   const arrowPinned = frame >= 150 && frame < 278;
 
   return (
