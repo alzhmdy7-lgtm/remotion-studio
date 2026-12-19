@@ -62,20 +62,25 @@ function valueAt(frame: number, input: readonly [number, number], output: readon
   return interpolate(frame, input, output, {...clamp, easing});
 }
 
+/**
+ * Masar's arrow is redrawn as one solid, upward-pointing arch:
+ * two broad sloping legs meet at a sharp apex, with a triangular
+ * negative-space opening between them. It is deliberately NOT an
+ * infinity loop, numeral-eight loop, or a conventional mouse pointer.
+ */
 function ArrowEight({frame}: {frame: number}) {
   const position = pointAt(frame);
   const searchPulse = [68, 100, 132, 150].reduce(
     (pulse, at) => Math.max(pulse, 1 - Math.min(1, Math.abs(frame - at) / 6)),
     0,
   );
-  const launchProgress = valueAt(frame, [278, 360], [0, 1], softEase);
   const completion = valueAt(frame, [278, 328], [0, 1], ease);
   const transitionOut = valueAt(frame, [222, 264], [1, 0], softEase);
   const transitionIn = valueAt(frame, [278, 292], [0, 1], ease);
   const opacity = frame < 222 ? 1 : frame < 264 ? transitionOut : frame < 278 ? 0 : transitionIn;
   const scale = 1 - searchPulse * 0.075 + valueAt(frame, [278, 360], [0, 0.06], ease);
-  const dashOffset = 150 * (1 - completion);
   const launchY = valueAt(frame, [278, 360], [0, -12], ease);
+  const notchOpacity = 1 - completion;
 
   return (
     <div
@@ -84,7 +89,7 @@ function ArrowEight({frame}: {frame: number}) {
         left: position.x,
         top: position.y + launchY,
         width: 190,
-        height: 190,
+        height: 220,
         transform: "translate(-50%, -50%) scale(" + scale + ")",
         transformOrigin: "50% 50%",
         opacity,
@@ -93,28 +98,27 @@ function ArrowEight({frame}: {frame: number}) {
         filter: "drop-shadow(0 8px 18px rgba(14,72,52,.18))",
       }}
     >
-      <svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true">
+      <svg viewBox="0 0 200 230" width="190" height="220" aria-hidden="true">
+        {/* Thick outer silhouette and its open triangular centre. */}
         <path
-          d="M100 100 C65 100 35 75 35 48 C35 20 68 10 94 31 C120 52 120 78 100 100 C80 122 80 148 106 169 C132 190 165 180 165 152 C165 125 135 100 100 100"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="23"
-          strokeLinecap="round"
-          strokeLinejoin="round"
+          d="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z M100 91 L156 210 L44 210 Z"
+          fill={GREEN}
+          fillRule="evenodd"
+          clipRule="evenodd"
+        />
+        {/* A short break on the left stem closes as the arrow relaunches. */}
+        <path
+          d="M31 150 L47 117 L61 125 L45 158 Z"
+          fill="#FFFFFF"
+          opacity={notchOpacity}
         />
         <path
-          d="M100 100 C65 100 35 75 35 48 C35 20 68 10 94 31 C120 52 120 78 100 100 C80 122 80 148 106 169 C132 190 165 180 165 152 C165 125 135 100 100 100"
-          pathLength="1000"
+          d="M100 20 L181 190"
           fill="none"
-          stroke={GREEN}
-          strokeWidth="14"
+          stroke="rgba(255,255,255,.22)"
+          strokeWidth="3"
           strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeDasharray={850 + 150 * completion + " " + 150 * (1 - completion)}
-          strokeDashoffset={dashOffset}
         />
-        <path d="M91 86 L100 100 L119 95 L108 113 Z" fill={GREEN} />
-        <path d="M45 45 C56 30 75 27 89 34" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="4" strokeLinecap="round" />
       </svg>
     </div>
   );
