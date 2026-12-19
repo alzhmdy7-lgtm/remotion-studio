@@ -1,155 +1,275 @@
 import React from "react";
 import {Audio} from "@remotion/media";
-import {MasarRobot3DStage} from "./MasarRobot3DStage";
 import {
-  AbsoluteFill, Easing, Img, OffthreadVideo, interpolate, staticFile, useCurrentFrame,
+  AbsoluteFill,
+  Easing,
+  Img,
+  interpolate,
+  staticFile,
+  useCurrentFrame,
 } from "remotion";
+import {MasarRobot3DStage} from "./MasarRobot3DStage";
 
-const W = 1080;
-const H = 1920;
-const CX = W / 2;
-const CY = H / 2;
-const FPS = 30;
-const BG = "#FFFFFF";
+const WIDTH = 1080;
+const HEIGHT = 1920;
+const CENTER_X = WIDTH / 2;
+const CENTER_Y = HEIGHT / 2;
 const GREEN = "#176B50";
+const DARK_GREEN = "#0E4938";
 const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const};
-const glide = Easing.bezier(0.16, 1, 0.3, 1);
-const smooth = Easing.bezier(0.65, 0, 0.35, 1);
-const range = (f: number, a: number, b: number, from: number, to: number, easing = glide) =>
-  interpolate(f, [a, b], [from, to], {...clamp, easing});
+const ease = Easing.bezier(0.16, 1, 0.3, 1);
+const softEase = Easing.bezier(0.65, 0, 0.35, 1);
 
-// A single continuous route path: two linked lobes read as an Arabic-style ٨,
-// with a complete arrow point. It is intentionally drawn in code, not borrowed
-// from the animated logo video or clipped before the final brand lock-up.
-const arrowPath = "M 75 18 C 35 18 12 42 12 69 C 12 94 34 112 57 112 C 82 112 101 94 101 69 C 101 43 82 26 57 26 C 34 26 12 45 12 72 C 12 101 38 124 67 124 C 86 124 101 115 112 101 L 128 117 L 132 69 L 84 78 L 99 91 C 91 101 80 106 67 106 C 49 106 32 91 32 72 C 32 55 44 44 57 44 C 70 44 82 54 82 69 C 82 82 72 94 57 94 C 44 94 32 84 32 69 C 32 55 49 38 75 38 Z";
+const phase = {
+  approach: [0, 54],
+  settle: [54, 68],
+  exploreRight: [68, 84],
+  exploreLeft: [84, 100],
+  exploreAbove: [100, 116],
+  returnToRobot: [116, 138],
+  click: [138, 150],
+  robotReveal: [150, 202],
+  logoReveal: [164, 222],
+  sWipe: [222, 260],
+  relaunch: [278, 360],
+} as const;
 
-const pathStops = [
-  {frame: 0, x: 540, y: 1840},
-  {frame: 28, x: 540, y: 1410},
-  {frame: 48, x: 750, y: 1110},
-  {frame: 68, x: 750, y: 1110},
-  {frame: 88, x: 320, y: 1080},
-  {frame: 108, x: 320, y: 1080},
-  {frame: 128, x: 550, y: 760},
-  {frame: 148, x: 550, y: 760},
-  {frame: 168, x: 540, y: 970},
-  {frame: 188, x: 540, y: 970},
-  {frame: 360, x: 540, y: 970},
+const route = [
+  {frame: 0, x: CENTER_X, y: CENTER_Y},
+  {frame: 54, x: CENTER_X, y: CENTER_Y},
+  {frame: 68, x: CENTER_X + 225, y: CENTER_Y - 30},
+  {frame: 84, x: CENTER_X + 225, y: CENTER_Y - 30},
+  {frame: 100, x: CENTER_X - 225, y: CENTER_Y - 30},
+  {frame: 116, x: CENTER_X - 225, y: CENTER_Y - 30},
+  {frame: 132, x: CENTER_X, y: CENTER_Y - 235},
+  {frame: 138, x: CENTER_X, y: CENTER_Y - 235},
+  {frame: 150, x: CENTER_X, y: CENTER_Y},
+  {frame: 278, x: CENTER_X, y: CENTER_Y},
+  {frame: 302, x: CENTER_X, y: CENTER_Y - 10},
+  {frame: 330, x: CENTER_X, y: CENTER_Y},
+  {frame: 360, x: CENTER_X, y: CENTER_Y},
 ];
 
 function pointAt(frame: number) {
-  const xs = pathStops.map((p) => p.frame);
+  const frames = route.map((point) => point.frame);
   return {
-    x: interpolate(frame, xs, pathStops.map((p) => p.x), {...clamp, easing: glide}),
-    y: interpolate(frame, xs, pathStops.map((p) => p.y), {...clamp, easing: glide}),
+    x: interpolate(frame, frames, route.map((point) => point.x), {...clamp, easing: ease}),
+    y: interpolate(frame, frames, route.map((point) => point.y), {...clamp, easing: ease}),
   };
 }
 
-const clickFrames = [68, 108, 148, 188];
+function valueAt(frame: number, input: readonly [number, number], output: readonly [number, number], easing = ease) {
+  return interpolate(frame, input, output, {...clamp, easing});
+}
 
-const RouteArrow: React.FC<{frame: number}> = ({frame}) => {
-  const p = pointAt(frame);
-  const click = clickFrames.reduce((v, at) => Math.max(v, Math.max(0, 1 - Math.abs(frame - at) / 5)), 0);
-  const angle = range(frame, 0, 188, -88, 0, smooth);
-  const opacity = range(frame, 0, 10, 0, 1) * (1 - range(frame, 340, 360, 0, 1));
-  const scale = 1 - click * 0.12;
+function ArrowEight({frame}: {frame: number}) {
+  const position = pointAt(frame);
+  const searchPulse = [68, 100, 132, 150].reduce(
+    (pulse, at) => Math.max(pulse, 1 - Math.min(1, Math.abs(frame - at) / 6)),
+    0,
+  );
+  const launchProgress = valueAt(frame, [278, 360], [0, 1], softEase);
+  const completion = valueAt(frame, [278, 328], [0, 1], ease);
+  const transitionOut = valueAt(frame, [222, 264], [1, 0], softEase);
+  const transitionIn = valueAt(frame, [278, 292], [0, 1], ease);
+  const opacity = frame < 222 ? 1 : frame < 264 ? transitionOut : frame < 278 ? 0 : transitionIn;
+  const scale = 1 - searchPulse * 0.075 + valueAt(frame, [278, 360], [0, 0.06], ease);
+  const dashOffset = 150 * (1 - completion);
+  const launchY = valueAt(frame, [278, 360], [0, -12], ease);
+
   return (
-    <div style={{
-      position: "absolute", left: p.x, top: p.y, width: 150, height: 150,
-      transform: `translate(-50%, -50%) rotate(${angle}deg) scale(${scale})`,
-      opacity, zIndex: 30, pointerEvents: "none",
-      filter: "drop-shadow(0 8px 15px rgba(14,72,52,.18))",
-    }}>
-      <svg viewBox="0 0 150 150" width="150" height="150" aria-hidden="true">
-        <path d={arrowPath} fill={GREEN} stroke="#FFFFFF" strokeWidth="2.5" strokeLinejoin="round"/>
-        <path d="M22 70 C23 48 41 34 58 34" fill="none" stroke="rgba(255,255,255,.42)" strokeWidth="3" strokeLinecap="round"/>
+    <div
+      style={{
+        position: "absolute",
+        left: position.x,
+        top: position.y + launchY,
+        width: 190,
+        height: 190,
+        transform: "translate(-50%, -50%) scale(" + scale + ")",
+        transformOrigin: "50% 50%",
+        opacity,
+        zIndex: 40,
+        pointerEvents: "none",
+        filter: "drop-shadow(0 8px 18px rgba(14,72,52,.18))",
+      }}
+    >
+      <svg viewBox="0 0 200 200" width="190" height="190" aria-hidden="true">
+        <path
+          d="M100 100 C65 100 35 75 35 48 C35 20 68 10 94 31 C120 52 120 78 100 100 C80 122 80 148 106 169 C132 190 165 180 165 152 C165 125 135 100 100 100"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="23"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M100 100 C65 100 35 75 35 48 C35 20 68 10 94 31 C120 52 120 78 100 100 C80 122 80 148 106 169 C132 190 165 180 165 152 C165 125 135 100 100 100"
+          pathLength="1000"
+          fill="none"
+          stroke={GREEN}
+          strokeWidth="14"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeDasharray="850 150"
+          strokeDashoffset={dashOffset}
+        />
+        <path d="M91 86 L100 100 L119 95 L108 113 Z" fill={GREEN} />
+        <path d="M45 45 C56 30 75 27 89 34" fill="none" stroke="rgba(255,255,255,.55)" strokeWidth="4" strokeLinecap="round" />
       </svg>
     </div>
   );
-};
+}
 
-const Ripple: React.FC<{frame: number}> = ({frame}) => {
-  const active = clickFrames.map((at) => ({at, local: frame - at, ...pointAt(at)}))
-    .find((item) => item.local >= 0 && item.local <= 17);
-  if (!active) return null;
-  const p = active.local / 17;
-  return <div style={{
-    position: "absolute", left: active.x, top: active.y, width: 26 + p * 92, height: 26 + p * 92,
-    border: "2px solid rgba(23,107,80,.55)", borderRadius: "50%",
-    transform: "translate(-50%, -50%)", opacity: 1 - p, zIndex: 28,
-  }}/>;
-};
+function SBrandWipe({frame}: {frame: number}) {
+  const progress = valueAt(frame, phase.sWipe, [0, 1], softEase);
+  const opacity = valueAt(frame, [222, 232, 252, 260], [0, 1, 1, 0], softEase);
+  return (
+    <svg
+      viewBox="0 0 1080 1920"
+      width={WIDTH}
+      height={HEIGHT}
+      style={{position: "absolute", inset: 0, zIndex: 32, opacity, pointerEvents: "none"}}
+      aria-hidden="true"
+    >
+      <path
+        d="M 300 960 C 360 820 520 805 610 885 C 710 975 540 1055 465 1120 C 390 1190 480 1305 650 1235"
+        fill="none"
+        stroke="rgba(255,255,255,.96)"
+        strokeWidth="34"
+        strokeLinecap="round"
+        strokeDasharray="900"
+        strokeDashoffset={900 * (1 - progress)}
+      />
+      <path
+        d="M 300 960 C 360 820 520 805 610 885 C 710 975 540 1055 465 1120 C 390 1190 480 1305 650 1235"
+        fill="none"
+        stroke={GREEN}
+        strokeWidth="8"
+        strokeLinecap="round"
+        strokeDasharray="900"
+        strokeDashoffset={900 * (1 - progress)}
+      />
+    </svg>
+  );
+}
 
-const CameraField: React.FC<{frame: number}> = ({frame}) => {
-  const f = frame;
-  const entranceY = range(f, 0, 36, 150, 0);
-  const push = range(f, 0, 54, 1.12, 1.0, smooth);
-  const clickKick = range(f, 185, 188, 0, -10) + range(f, 188, 198, -10, 0, smooth);
-  const exitY = range(f, 318, 360, 0, -180);
-  const drift = Math.sin(f / 34) * 3;
-  return <AbsoluteFill style={{
-    transform: `translate3d(${drift}px, ${entranceY + clickKick + exitY}px, 0) scale(${push})`,
-    transformOrigin: "50% 50%",
-  }}>
-    {/* Quiet depth cues: a soft moving light field, not decorative particles. */}
-    <div style={{
-      position: "absolute", inset: "-8%", opacity: 0.45,
-      background: "radial-gradient(ellipse at 50% 48%, rgba(239,247,243,.9) 0%, rgba(255,255,255,0) 58%)",
-      transform: `translate3d(0, ${range(f, 0, 360, 55, -55)}px, 0)`,
-    }}/>
- </AbsoluteFill>;
-};
-
-export const MasarRobotArrowFilm: React.FC = () => {
-  const f = useCurrentFrame();
-  const robotExit = range(f, 188, 224, 1, 0);
-  const robotScale = range(f, 180, 224, 1, 0.035);
-  const robotDrop = range(f, 188, 224, 0, 560);
-  const logoIn = range(f, 202, 246, 0, 1);
-  const logoScale = range(f, 202, 226, 0.93, 1.0, smooth);
-  const shine = range(f, 268, 310, 0, 1, smooth);
-  const shineX = range(f, 268, 310, -900, 900, Easing.inOut(Easing.quad));
-  const arrowHold = f >= 188 && f < 344;
+function CameraWorld({frame}: {frame: number}) {
+  const arrivalScroll = valueAt(frame, phase.approach, [760, 0], ease);
+  const exitScroll = valueAt(frame, phase.relaunch, [0, 780], ease);
+  const scroll = frame < 278 ? arrivalScroll : exitScroll;
+  const drift = Math.sin(frame / 38) * 2.5;
 
   return (
-    <AbsoluteFill style={{background: BG, overflow: "hidden"}}>
-      <CameraField frame={f}/>
-      {/* Robot exits downward; the arrow remains at the exact click point. */}
-      <div style={{
-        position: "absolute", left: 0, top: 420, width: W, height: 1080,
-        opacity: robotExit, transform: `translateY(${robotDrop}px) scale(${robotScale})`,
-        transformOrigin: "50% 50%", pointerEvents: "none",
-      }}>
-        <MasarRobot3DStage/>
+    <div
+      style={{
+        position: "absolute",
+        inset: "-12%",
+        transform: "translate3d(" + drift + "px," + scroll + "px,0)",
+        opacity: 0.8,
+        background:
+          "radial-gradient(ellipse at 50% 48%, rgba(232,244,238,.96) 0%, rgba(255,255,255,.72) 43%, rgba(255,255,255,0) 72%)",
+      }}
+    >
+      <div
+        style={{
+          position: "absolute",
+          inset: 0,
+          opacity: 0.2,
+          backgroundImage:
+            "linear-gradient(rgba(23,107,80,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(23,107,80,.07) 1px, transparent 1px)",
+          backgroundSize: "120px 120px",
+          maskImage: "linear-gradient(to bottom, transparent, black 20%, black 80%, transparent)",
+        }}
+      />
+    </div>
+  );
+}
+
+export const MasarRobotArrowFilm: React.FC = () => {
+  const frame = useCurrentFrame();
+
+  const arrival = valueAt(frame, phase.approach, [-980, 0], ease);
+  const robotDrop = valueAt(frame, phase.robotReveal, [0, 1150], ease);
+  const robotShrink = valueAt(frame, phase.robotReveal, [1, 0.035], softEase);
+  const robotFade = valueAt(frame, [188, 202], [1, 0], softEase);
+
+  const exitRobotY = valueAt(frame, phase.relaunch, [-1120, 0], ease);
+  const exitRobotOpacity = valueAt(frame, [278, 300], [0, 1], ease);
+  const exitLogoY = valueAt(frame, phase.relaunch, [0, 1280], ease);
+  const exitLogoOpacity = valueAt(frame, [278, 340], [1, 0], ease);
+
+  const logoIn = valueAt(frame, phase.logoReveal, [0, 1], ease);
+  const logoScale = valueAt(frame, phase.logoReveal, [0.28, 1], softEase);
+  const logoOut = valueAt(frame, [252, 278], [1, 0], ease);
+  const logoOpacity = frame < 278 ? logoIn * logoOut : exitLogoOpacity;
+  const logoY = frame < 278 ? 0 : exitLogoY;
+  const shine = valueAt(frame, [238, 268], [0, 1], softEase);
+  const shineX = valueAt(frame, [238, 268], [-950, 950], Easing.inOut(Easing.quad));
+
+  const robotTop = frame < 278 ? 420 + arrival + robotDrop : 420 + exitRobotY;
+  const robotScale = frame < 278 ? robotShrink : 1;
+  const robotOpacity = frame < 278 ? robotFade : exitRobotOpacity;
+  const arrowPinned = frame >= 150 && frame < 278;
+
+  return (
+    <AbsoluteFill style={{backgroundColor: "#FFFFFF", overflow: "hidden"}}>
+      <CameraWorld frame={frame} />
+
+      {/* The original transparent WebGL robot is always behind the logo. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 0,
+          top: robotTop,
+          width: WIDTH,
+          height: 1080,
+          opacity: robotOpacity,
+          transform: "scale(" + robotScale + ")",
+          transformOrigin: "50% 50%",
+          zIndex: 12,
+          pointerEvents: "none",
+        }}
+      >
+        <MasarRobot3DStage />
       </div>
 
-      {/* Logo is revealed at the same visual center occupied by the robot. */}
-      <div style={{
-        position: "absolute", left: 150, top: 790, width: 780, height: 360,
-        opacity: logoIn, transform: `scale(${logoScale})`,
-        transformOrigin: "50% 50%", overflow: "hidden",
-      }}>
-        <Img src={staticFile("masar/logo-green.png")} style={{
-          position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain",
-        }}/>
-        {/* Original animated logo asset supplies the brand's own S/arrow bite motion. */}
-        <OffthreadVideo src={staticFile("masar/logo-head-green.webm")} muted
-          startFrom={0} playbackRate={1.0}
-          style={{position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain",
-            opacity: range(f, 220, 260, 0, 1)}}/>
-        <div style={{
-          position: "absolute", inset: 0, opacity: shine, pointerEvents: "none",
-          background: "linear-gradient(112deg, transparent 35%, rgba(255,255,255,.86) 49%, transparent 63%)",
-          mixBlendMode: "screen", transform: `translateX(${shineX}px)`,
-        }}/>
+      {/* The real PNG is the only logo artwork. It rises from behind the robot. */}
+      <div
+        style={{
+          position: "absolute",
+          left: 130,
+          top: 780 + logoY,
+          width: 820,
+          height: 360,
+          opacity: logoOpacity,
+          transform: "scale(" + logoScale + ")",
+          transformOrigin: "50% 50%",
+          overflow: "visible",
+          zIndex: 8,
+          pointerEvents: "none",
+        }}
+      >
+        <Img
+          src={staticFile("masar/logo-green.png")}
+          style={{width: "100%", height: "100%", objectFit: "contain"}}
+        />
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: shine,
+            background: "linear-gradient(112deg, transparent 34%, rgba(255,255,255,.9) 49%, transparent 64%)",
+            mixBlendMode: "screen",
+            transform: "translateX(" + shineX + "px)",
+          }}
+        />
       </div>
 
-      {/* The cursor stays pinned over the exact click point; no second flight to the logo. */}
-      {arrowHold ? <RouteArrow frame={f >= 188 ? 188 : f}/> : <RouteArrow frame={f}/>}
-      <Ripple frame={f}/>
+      {/* During the S wipe the vector cursor is washed away into the original PNG. */}
+      <SBrandWipe frame={frame} />
+      <ArrowEight frame={arrowPinned ? 150 : frame} />
 
-      {/* All accents are generated locally from one deterministic timeline. */}
-      <Audio src={staticFile("audio/masar-sfx.wav")} volume={0.82}/>
+      <Audio src={staticFile("audio/masar-sfx.wav")} volume={0.78} />
     </AbsoluteFill>
   );
 };
