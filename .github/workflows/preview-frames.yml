@@ -13,9 +13,14 @@ on:
         default: "180"
         type: string
       count:
-        description: Number of preview frames (2-60)
+        description: Number of evenly spaced preview frames (2-60)
         required: true
         default: "20"
+        type: string
+      frames:
+        description: Optional comma-separated custom frame numbers (overrides count)
+        required: false
+        default: ""
         type: string
 permissions:
   contents: read
@@ -34,9 +39,14 @@ jobs:
           COMPOSITION: ${{ inputs.composition }}
           DURATION: ${{ inputs.duration }}
           COUNT: ${{ inputs.count }}
+          FRAMES: ${{ inputs.frames }}
         run: |
           npm ci
-          node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --count="$COUNT"
+          if [ -n "$FRAMES" ]; then
+            node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --frames="$FRAMES"
+          else
+            node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --count="$COUNT"
+          fi
           node scripts/contact-sheet.mjs "previews/$COMPOSITION"
       - uses: actions/upload-artifact@v4
         with:
