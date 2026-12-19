@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/yemen/**'
       - 'src/Root.tsx'
+      - 'scripts/preview-frames.mjs'
       - '.github/workflows/yemen-preview.yml'
   workflow_dispatch:
 permissions:
