@@ -34,7 +34,7 @@ function addRidge(geometry:THREE.BufferGeometry, palette:string[]){
   const p=geometry.getAttribute('position') as THREE.BufferAttribute;
   const colors:number[]=[];const c=new THREE.Color();
   for(let i=0;i<p.count;i++){
-    const h=p.getZ(i);const slope=clamp((h-.1)/8,0,1);
+    const h=p.getY(i);const slope=clamp((h-.1)/8,0,1);
     c.set(palette[0]).lerp(new THREE.Color(palette[1]),slope);
     if(h>5.2)c.lerp(new THREE.Color(palette[2]),clamp((h-5.2)/4,0,.75));
     colors.push(c.r,c.g,c.b);
@@ -195,7 +195,7 @@ export const YemenDiscoverFilm:React.FC=()=>{
   useEffect(()=>{
     const w=world.current;if(!w||!ready)return;
     const {id,progress,previous,blend}=sceneAt(frame);
-    Object.entries(w.specs).forEach(([key,s])=>{s.group.visible=key===id||(key===previous&&blend<1);});
+    Object.entries(w.specs).forEach(([key,s])=>{s.group.visible=key===id;});
     const current=w.specs[id],prev=previous?w.specs[previous]:undefined;
     const cameraPos=current.cameraFrom.clone().lerp(current.cameraTo,ease(progress));
     const look=current.targetFrom.clone().lerp(current.targetTo,ease(progress));
