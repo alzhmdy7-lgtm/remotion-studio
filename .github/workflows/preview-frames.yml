@@ -62,7 +62,7 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
       - name: Render 20 preview frames only
-        if: always()
+        if: success()
         env:
           COMPOSITION: ${{ github.event.inputs.composition || 'MasarRobotArrowFilm' }}
           DURATION: ${{ github.event.inputs.duration || '420' }}
