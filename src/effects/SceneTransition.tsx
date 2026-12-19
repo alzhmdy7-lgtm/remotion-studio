@@ -7,14 +7,18 @@ export type SceneTransitionProps = {
   fadeOutFrames?: number;
   distance?: number;
   direction?: 'x' | 'y';
+  /** Pass the containing Sequence duration to make the exit relative to this scene. */
+  sceneDurationInFrames?: number;
 };
 
 /** Frame-driven scene entrance/exit. Place inside a Remotion Sequence for local scene timing. */
 export const SceneTransition: React.FC<SceneTransitionProps> = ({
-  children,fadeInFrames=18,fadeOutFrames=18,distance=36,direction='y',
+  children,fadeInFrames=18,fadeOutFrames=18,distance=36,direction='y',sceneDurationInFrames,
 }) => {
   const frame=useCurrentFrame();
-  const {durationInFrames}=useVideoConfig();
+  const {durationInFrames:compositionDuration}=useVideoConfig();
+  const durationInFrames=sceneDurationInFrames??compositionDuration;
+  if (!Number.isInteger(durationInFrames) || durationInFrames<1) throw new Error('Scene duration must be a positive integer');
   if (![fadeInFrames,fadeOutFrames,distance].every(Number.isFinite) ||
       fadeInFrames<0 || fadeOutFrames<0 || distance<0) {
     throw new Error('Transition values must be finite and non-negative');
