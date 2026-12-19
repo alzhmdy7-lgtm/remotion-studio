@@ -101,70 +101,63 @@ function ArrowEight({frame}: {frame: number}) {
       }}
     >
       <svg viewBox="0 0 200 230" width="190" height="220" aria-hidden="true">
-        {/* One continuous filled silhouette; the central triangular area stays transparent. */}
-        <path
-          d="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z"
-          fill={GREEN}
-          stroke={GREEN}
-          strokeWidth="1"
-          strokeLinejoin="miter"
-        />
-        {/* The storyboard's short left-side cut closes on the relaunch. */}
-        <path
-          d="M31 150 L47 117 L61 125 L45 158 Z"
-          fill="#FFFFFF"
-          opacity={notchOpacity}
-        />
-        <path
-          d="M100 20 L181 190"
-          fill="none"
-          stroke="rgba(255,255,255,.22)"
-          strokeWidth="3"
-          strokeLinecap="round"
-        />
+        <defs>
+          {/* A real animated alpha cut: the S path removes the cursor pixels,
+              revealing the original Masar mark underneath instead of painting over it. */}
+          <mask id="masar-arrow-s-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="230">
+            <rect x="0" y="0" width="200" height="230" fill="white" />
+            <path
+              d="M24 145 C42 96 76 78 104 91 C137 106 149 132 128 151 C108 169 75 164 70 190 C66 207 83 216 111 214"
+              fill="none"
+              stroke="black"
+              strokeWidth="25"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              pathLength="1"
+              strokeDasharray="1"
+              strokeDashoffset={1 - completion}
+            />
+          </mask>
+        </defs>
+        <g mask="url(#masar-arrow-s-cut)">
+          {/* One continuous filled silhouette; the central triangular area stays transparent. */}
+          <path
+            d="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z"
+            fill={GREEN}
+            stroke={GREEN}
+            strokeWidth="1"
+            strokeLinejoin="miter"
+          />
+          {/* The storyboard's short left-side cut closes on the relaunch. */}
+          <path
+            d="M31 150 L47 117 L61 125 L45 158 Z"
+            fill="#FFFFFF"
+            opacity={notchOpacity}
+          />
+          <path
+            d="M100 20 L181 190"
+            fill="none"
+            stroke="rgba(255,255,255,.22)"
+            strokeWidth="3"
+            strokeLinecap="round"
+          />
+        </g>
       </svg>
     </div>
   );
 }
 
-function SBrandWipe({frame}: {frame: number}) {
-  const progress = valueAt(frame, phase.sWipe, [0, 1], softEase);
-  const opacity = valueAt(frame, [222, 232, 252, 260], [0, 1, 1, 0], softEase);
-  return (
-    <svg
-      viewBox="0 0 1080 1920"
-      width={WIDTH}
-      height={HEIGHT}
-      style={{position: "absolute", inset: 0, zIndex: 32, opacity, pointerEvents: "none"}}
-      aria-hidden="true"
-    >
-      <path
-        d="M 300 960 C 360 820 520 805 610 885 C 710 975 540 1055 465 1120 C 390 1190 480 1305 650 1235"
-        fill="none"
-        stroke="rgba(255,255,255,.96)"
-        strokeWidth="34"
-        strokeLinecap="round"
-        strokeDasharray="900"
-        strokeDashoffset={900 * (1 - progress)}
-      />
-      <path
-        d="M 300 960 C 360 820 520 805 610 885 C 710 975 540 1055 465 1120 C 390 1190 480 1305 650 1235"
-        fill="none"
-        stroke={GREEN}
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeDasharray="900"
-        strokeDashoffset={900 * (1 - progress)}
-      />
-    </svg>
-  );
+function SBrandWipe() {
+  // The S is now an actual alpha cut in ArrowEight's SVG mask, not a white
+  // stroke painted across the logo. Keep this component empty for layer order.
+  return null;
 }
 
 function CameraWorld({frame}: {frame: number}) {
   const arrivalScroll = valueAt(frame, phase.approach, [760, 0], ease);
-  const exitScroll = valueAt(frame, phase.relaunch, [0, 780], ease);
+  const exitScroll = valueAt(frame, phase.relaunch, [0, 760], ease);
   const scroll = frame < 278 ? arrivalScroll : exitScroll;
-  const drift = Math.sin(frame / 38) * 2.5;
+  const drift = Math.sin((frame / 360) * Math.PI * 2) * 2.5;
 
   return (
     <div
@@ -272,7 +265,7 @@ export const MasarRobotArrowFilm: React.FC = () => {
       </div>
 
       {/* During the S wipe the vector cursor is washed away into the original PNG. */}
-      <SBrandWipe frame={frame} />
+      <SBrandWipe />
       <ArrowEight frame={arrowPinned ? 150 : frame} />
 
       <Audio src={staticFile("audio/masar-sfx.wav")} volume={0.78} />
