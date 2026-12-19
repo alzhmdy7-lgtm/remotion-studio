@@ -63,7 +63,7 @@ export const MasarRobot3DStage: React.FC = () => {
       const previousX = interpolate(Math.max(0, current - 1), stops, xStops, {...clamp, easing: ease});
       const previousY = interpolate(Math.max(0, current - 1), stops, yStops, {...clamp, easing: ease});
 
-      api.setLook((x - 540) / 320, (y - 540) / 205);
+      api.setLook((x - 540) / 320, (y - 960) / 235);
       api.setVelocity((x - previousX) * 30 * 0.62, (y - previousY) * 30 * 0.62);
 
       if (current === 84 || current === 100 || current === 132) {
