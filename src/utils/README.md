@@ -18,6 +18,7 @@
 - `../animations/timing.ts`: clamped frame ranges and seconds/frame conversion.
 - `../camera/camera.ts`: deterministic camera transforms and keyframe interpolation.
 - `../camera/CameraRig.tsx`: camera transform with optional bounded handheld shake.
+- `../components/CameraPath.tsx`: deterministic camera movement sampled from ordered keyframes.
 - `../camera/handheld-shake.ts`: seeded shake for short motivated events.
 - `../effects/transitions.ts`: frame-based entrance/exit envelopes.
 - `../effects/svg.tsx`: reusable SVG path and canvas primitives.
