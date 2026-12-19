@@ -1,5 +1,5 @@
 import React from "react";
-import {MasarRobot3DStage} from "./masar/MasarRobot3DStage";
+import {MasarRobot3DStage} from "./MasarRobot3DStage";
 import {AbsoluteFill, Easing, Img, OffthreadVideo, Sequence, interpolate, staticFile, useCurrentFrame} from "remotion";
 
 const W = 1920;
