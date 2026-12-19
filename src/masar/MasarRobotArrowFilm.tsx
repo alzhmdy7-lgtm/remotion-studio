@@ -76,15 +76,19 @@ function ArrowEight({frame}: {frame: number}) {
   const transitionOut = valueAt(frame, [222, 264], [1, 0], softEase);
   const transitionIn = valueAt(frame, [278, 292], [0, 1], ease);
   const opacity = frame < 222 ? 1 : frame < 264 ? transitionOut : frame < 278 ? 0 : transitionIn;
-  const scale = 1 - searchPulse * 0.075 + valueAt(frame, [278, 360], [0, 0.06], ease);
-  const launchY = valueAt(frame, [278, 360], [0, -12], ease);
+  const launchProgress = valueAt(frame, [278, 360], [0, 1], Easing.inOut(Easing.quad));
+  // The arrow launches continuously, makes a clean off-screen arc, then
+  // returns to the exact opening mark/scale so the film can loop seamlessly.
+  const launchX = Math.sin(launchProgress * Math.PI * 2) * 250;
+  const launchY = -Math.sin(launchProgress * Math.PI) * 620;
+  const scale = 1 - searchPulse * 0.075 + valueAt(frame, [278, 360], [0, 0], ease);
   const notchOpacity = 1 - completion;
 
   return (
     <div
       style={{
         position: "absolute",
-        left: position.x,
+        left: position.x + launchX,
         top: position.y + launchY,
         width: 190,
         height: 220,
@@ -197,8 +201,7 @@ export const MasarRobotArrowFilm: React.FC = () => {
   const robotFade = valueAt(frame, [188, 202], [1, 0], softEase);
   const robotArrivalOpacity = valueAt(frame, [40, 54], [0, 1], ease);
 
-  const exitRobotY = valueAt(frame, phase.relaunch, [-1120, 0], ease);
-  const exitRobotOpacity = valueAt(frame, [278, 300], [0, 1], ease);
+  // The robot is a single appearance only; it never re-enters during the outro.
   const exitLogoY = valueAt(frame, phase.relaunch, [0, 1280], ease);
   const exitLogoOpacity = valueAt(frame, [278, 340], [1, 0], ease);
 
@@ -209,9 +212,9 @@ export const MasarRobotArrowFilm: React.FC = () => {
   const shine = valueAt(frame, [238, 268], [0, 1], softEase);
   const shineX = valueAt(frame, [238, 268], [-950, 950], Easing.inOut(Easing.quad));
 
-  const robotTop = frame < 278 ? 420 + arrival + robotDrop : 420 + exitRobotY;
-  const robotScale = frame < 278 ? robotShrink : 1;
-  const robotOpacity = frame < 278 ? robotArrivalOpacity * robotFade : exitRobotOpacity;
+  const robotTop = 420 + arrival + robotDrop;
+  const robotScale = robotShrink;
+  const robotOpacity = frame < 202 ? robotArrivalOpacity * robotFade : 0;
   const arrowPinned = frame >= 150 && frame < 278;
 
   return (
