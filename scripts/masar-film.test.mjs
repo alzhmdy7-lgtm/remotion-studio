@@ -98,7 +98,7 @@ test("logo moves down and fades during the exit", () => {
 });
 
 test("the robot does not have an exit-phase re-entry branch", () => {
-  assert.equal((film.match(/MasarRobot3DStage/g) || []).length, 2);
+  assert.equal((film.match(/<MasarRobot3DStage \/>/g) || []).length, 1);
   assert.match(film, /frame < 202 \? robotArrivalOpacity \* robotFade : 0/);
 });
 
