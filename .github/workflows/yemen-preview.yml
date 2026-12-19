@@ -1,4 +1,5 @@
 name: Yemen Discover - 20 Frame Visual Review
+# Preview-only pipeline; final render requires explicit user approval.
 on:
   push:
     branches: [yemen-discover-film]
