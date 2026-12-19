@@ -81,18 +81,16 @@ function ArrowEight({frame}: {frame: number}) {
         ? 1
         : valueAt(frame, [278, 330], [1, 0], ease);
 
-  const launchProgress = valueAt(frame, phase.relaunch, [0, 1], Easing.inOut(Easing.quad));
-  // Closed trajectory: the final position, scale and direction return to frame 0.
-  const launchX = Math.sin(launchProgress * Math.PI * 2) * 250;
-  const launchY = -Math.sin(launchProgress * Math.PI * 2) * 420;
+  // During relaunch the camera tracks the cursor: keep it pinned to the
+  // optical centre and move the world/logo instead of drifting the cursor.
   const scale = 1 - searchPulse * 0.075;
 
   return (
     <div
       style={{
         position: "absolute",
-        left: position.x + launchX,
-        top: position.y + launchY,
+        left: position.x,
+        top: position.y,
         width: 190,
         height: 220,
         transform: "translate(-50%, -50%) scale(" + scale + ")",
