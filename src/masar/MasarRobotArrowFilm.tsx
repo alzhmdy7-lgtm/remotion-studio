@@ -110,7 +110,7 @@ function ArrowEight({frame}: {frame: number}) {
           strokeWidth="14"
           strokeLinecap="round"
           strokeLinejoin="round"
-          strokeDasharray="850 150"
+          strokeDasharray={850 + 150 * completion + " " + 150 * (1 - completion)}
           strokeDashoffset={dashOffset}
         />
         <path d="M91 86 L100 100 L119 95 L108 113 Z" fill={GREEN} />
