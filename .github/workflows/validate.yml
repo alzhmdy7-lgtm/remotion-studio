@@ -1,0 +1,28 @@
+name: Validate Remotion Studio
+on:
+  push:
+    branches: [main, setup/remotion-studio-bootstrap]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Verify lockfile is committed
+        run: test -f package-lock.json
+      - run: npm ci
+      - run: npm run validate:project
+      - run: npm run validate:assets
+      - run: npm test
+      - run: npm run build
+      - name: Check preview scripts syntax
+        run: node --check scripts/preview-frames.mjs && node --check scripts/contact-sheet.mjs && node --check scripts/inspect-video.mjs && node --check scripts/validate-assets.mjs && node --check scripts/validate-project.mjs && node --check scripts/validate-assets.test.mjs
+      - name: Verify Remotion composition registry
+        run: npm run compositions

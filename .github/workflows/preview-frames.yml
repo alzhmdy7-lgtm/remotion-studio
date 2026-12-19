@@ -1,0 +1,56 @@
+name: Remotion Preview Frames
+on:
+  workflow_dispatch:
+    inputs:
+      composition:
+        description: Composition ID
+        required: true
+        default: StudioStarter
+        type: string
+      duration:
+        description: Duration in frames
+        required: true
+        default: "180"
+        type: string
+      count:
+        description: Number of evenly spaced preview frames (2-60)
+        required: true
+        default: "20"
+        type: string
+      frames:
+        description: Optional comma-separated custom frame numbers (overrides count)
+        required: false
+        default: ""
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Render preview stills only
+        env:
+          COMPOSITION: ${{ inputs.composition }}
+          DURATION: ${{ inputs.duration }}
+          COUNT: ${{ inputs.count }}
+          FRAMES: ${{ inputs.frames }}
+        run: |
+          npm ci
+          if [ -n "$FRAMES" ]; then
+            node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --frames="$FRAMES"
+          else
+            node scripts/preview-frames.mjs --composition="$COMPOSITION" --duration="$DURATION" --count="$COUNT"
+          fi
+          node scripts/contact-sheet.mjs "previews/$COMPOSITION"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remotion-previews-${{ inputs.composition }}
+          path: previews/${{ inputs.composition }}/
+          if-no-files-found: error
+          retention-days: 7
