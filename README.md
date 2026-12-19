@@ -75,6 +75,15 @@ npm run render:preview -- --composition=StudioStarter --duration=180 --frames=0,
 
 **بوابة الموافقة:** يجب عرض الإطارات الفعلية للمستخدم ومراجعته لها وانتظار موافقة صريحة. إذا حدث تعديل بصري جوهري، أعد توليد المعاينات. الصمت أو تشغيل Workflow أو نجاح الفحص ليس موافقة.
 
+## التحقق من المشروع والأصول
+
+```powershell
+npm run validate:project
+npm run validate:assets
+```
+
+يقرأ فاحص الأصول الملف `assets.manifest.json` ويتحقق من المسارات والملفات الموجودة داخل `public/`. أضف كل أصل إلى القائمة قبل اعتماده في مشهد؛ الأصول المطلوبة مفقودة تؤدي إلى فشل الفحص، ويمكن تعريف أصل اختياري باستخدام `required: false`.
+
 ## فحص الفيديو
 ```powershell
 npm run inspect -- .\renders\output.mp4
