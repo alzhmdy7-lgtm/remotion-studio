@@ -21,5 +21,5 @@ for (const frame of frames) {
   const result = spawnSync('npx', ['remotion','still',entry,composition,out,`--frame=${frame}`], {stdio:'inherit',shell:process.platform==='win32'});
   if (result.status !== 0) throw new Error(`Still render failed at frame ${frame}; stopping preview extraction.`);
 }
-await writeFile(path.join(outDir,'frames.json'), JSON.stringify({composition,durationInFrames:duration,frames},null,2)+'\\n');
+await writeFile(path.join(outDir,'frames.json'), JSON.stringify({composition,durationInFrames:duration,frames},null,2)+'\n');
 console.log(`Created ${frames.length} unique preview frames in ${outDir}`);
