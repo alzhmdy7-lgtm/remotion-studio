@@ -35,7 +35,7 @@ npm run dev
 npm run render:preview -- --composition=StudioStarter --duration=180 --count=20
 node scripts/contact-sheet.mjs previews/StudioStarter
 ```
-يمكن تحديد `--duration` بعدد الإطارات، و`--count` بين 2 و60. تحفظ صور PNG الفعلية وContact Sheet بصيغة SVG في `previews/<composition>/`. أضف نقاطاً مخصصة قرب الانتقالات عند الحاجة.
+يمكن تحديد `--duration` بعدد الإطارات، و`--count` بين 2 و60. ولتحديد إطارات مخصصة عند الانتقالات استخدم `--frames=0,24,48,90,120,179` بدلاً من التوزيع التلقائي؛ يجب أن تكون الأرقام فريدة وضمن مدة الـComposition. تحفظ صور PNG الفعلية وContact Sheet بصيغة SVG في `previews/<composition>/`.
 
 **بوابة اعتماد إلزامية:** اعرض الصور نفسها للمستخدم، وانتظر موافقته الصريحة في المحادثة. إذا طلب تعديلات، عدّل وأعد المعاينات. لا تعتبر الصمت موافقة. أمر `render:final` مقفول عمداً في هذا التهيئة ولا يشغّل رندراً.
 
