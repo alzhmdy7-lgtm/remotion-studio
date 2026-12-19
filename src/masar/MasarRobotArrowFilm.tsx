@@ -19,14 +19,18 @@ const clamp = {extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as c
 const ease = Easing.bezier(0.16, 1, 0.3, 1);
 const softEase = Easing.bezier(0.65, 0, 0.35, 1);
 
+// One master silhouette is reused by the cursor and the matching logo cutout.
+// The shape has exactly two complete legs and no notch, cap, or detached piece.
+const ARCH_PATH = "M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z";
+const S_CUT_PATH =
+  "M24 145 C42 96 76 78 104 91 C137 106 149 132 128 151 C108 169 75 164 70 190 C66 207 83 216 111 214";
+
 const phase = {
   approach: [0, 54],
-  settle: [54, 68],
   exploreRight: [68, 84],
   exploreLeft: [84, 100],
   exploreAbove: [100, 116],
-  returnToRobot: [116, 138],
-  click: [138, 150],
+  returnToRobot: [116, 150],
   robotReveal: [150, 202],
   logoReveal: [164, 222],
   sWipe: [222, 260],
@@ -41,13 +45,19 @@ const route = [
   {frame: 100, x: CENTER_X - 225, y: CENTER_Y - 30},
   {frame: 116, x: CENTER_X - 225, y: CENTER_Y - 30},
   {frame: 132, x: CENTER_X, y: CENTER_Y - 235},
-  {frame: 138, x: CENTER_X, y: CENTER_Y - 235},
   {frame: 150, x: CENTER_X, y: CENTER_Y},
   {frame: 278, x: CENTER_X, y: CENTER_Y},
-  {frame: 302, x: CENTER_X, y: CENTER_Y - 10},
-  {frame: 330, x: CENTER_X, y: CENTER_Y},
   {frame: 360, x: CENTER_X, y: CENTER_Y},
 ];
+
+function valueAt(
+  frame: number,
+  input: readonly number[],
+  output: readonly number[],
+  easing = ease,
+) {
+  return interpolate(frame, input, output, {...clamp, easing});
+}
 
 function pointAt(frame: number) {
   const frames = route.map((point) => point.frame);
@@ -57,14 +67,10 @@ function pointAt(frame: number) {
   };
 }
 
-function valueAt(frame: number, input: readonly number[], output: readonly number[], easing = ease) {
-  return interpolate(frame, input, output, {...clamp, easing});
-}
-
 /**
- * Exact silhouette from the supplied storyboard: a sharp upper apex,
- * two thick descending legs, and an open triangular centre. This is
- * a single arch-shaped arrow mark, never an infinity/loop glyph.
+ * The cursor is a single closed SVG silhouette: two equal full legs meeting
+ * at one sharp apex. The triangular centre remains transparent. Its S mask
+ * is animated only during the logo hand-off and reverses while it exits.
  */
 function ArrowEight({frame}: {frame: number}) {
   const position = pointAt(frame);
@@ -72,17 +78,19 @@ function ArrowEight({frame}: {frame: number}) {
     (pulse, at) => Math.max(pulse, 1 - Math.min(1, Math.abs(frame - at) / 6)),
     0,
   );
-  const completion = valueAt(frame, [278, 328], [0, 1], ease);
-  const transitionOut = valueAt(frame, [222, 264], [1, 0], softEase);
-  const transitionIn = valueAt(frame, [278, 292], [0, 1], ease);
-  const opacity = frame < 222 ? 1 : frame < 264 ? transitionOut : frame < 278 ? 0 : transitionIn;
-  const launchProgress = valueAt(frame, [278, 360], [0, 1], Easing.inOut(Easing.quad));
-  // The arrow launches continuously, makes a clean off-screen arc, then
-  // returns to the exact opening mark/scale so the film can loop seamlessly.
+  const sCut = frame < 222
+    ? 0
+    : frame <= 260
+      ? valueAt(frame, [222, 260], [0, 1], softEase)
+      : frame < 278
+        ? 1
+        : valueAt(frame, [278, 330], [1, 0], ease);
+
+  const launchProgress = valueAt(frame, phase.relaunch, [0, 1], Easing.inOut(Easing.quad));
+  // Closed trajectory: the final position, scale and direction return to frame 0.
   const launchX = Math.sin(launchProgress * Math.PI * 2) * 250;
   const launchY = -Math.sin(launchProgress * Math.PI * 2) * 420;
-  const scale = 1 - searchPulse * 0.075 + valueAt(frame, [278, 360], [0, 0], ease);
-  const notchOpacity = 1 - completion;
+  const scale = 1 - searchPulse * 0.075;
 
   return (
     <div
@@ -94,7 +102,7 @@ function ArrowEight({frame}: {frame: number}) {
         height: 220,
         transform: "translate(-50%, -50%) scale(" + scale + ")",
         transformOrigin: "50% 50%",
-        opacity,
+        opacity: 1,
         zIndex: 40,
         pointerEvents: "none",
         filter: "drop-shadow(0 8px 18px rgba(14,72,52,.18))",
@@ -102,12 +110,10 @@ function ArrowEight({frame}: {frame: number}) {
     >
       <svg viewBox="0 0 200 230" width="190" height="220" aria-hidden="true">
         <defs>
-          {/* A real animated alpha cut: the S path removes the cursor pixels,
-              revealing the original Masar mark underneath instead of painting over it. */}
-          <mask id="masar-arrow-s-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="230">
-            <rect x="0" y="0" width="200" height="230" fill="white" />
+          <mask id="masar-cursor-s-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="200" height="230">
+            <rect width="200" height="230" fill="white" />
             <path
-              d="M24 145 C42 96 76 78 104 91 C137 106 149 132 128 151 C108 169 75 164 70 190 C66 207 83 216 111 214"
+              d={S_CUT_PATH}
               fill="none"
               stroke="black"
               strokeWidth="25"
@@ -115,31 +121,80 @@ function ArrowEight({frame}: {frame: number}) {
               strokeLinejoin="round"
               pathLength="1"
               strokeDasharray="1"
-              strokeDashoffset={1 - completion}
+              strokeDashoffset={1 - sCut}
             />
           </mask>
         </defs>
-        <g mask="url(#masar-arrow-s-cut)">
-          {/* One continuous filled silhouette; the central triangular area stays transparent. */}
-          <path
-            d="M100 8 L196 210 L166 210 L100 70 L34 210 L4 210 Z"
-            fill={GREEN}
-            stroke={GREEN}
-            strokeWidth="1"
-            strokeLinejoin="miter"
-          />
-          {/* The storyboard's short left-side cut closes on the relaunch. */}
-          <path
-            d="M31 150 L47 117 L61 125 L45 158 Z"
-            fill="#FFFFFF"
-            opacity={notchOpacity}
-          />
-          <path
-            d="M100 20 L181 190"
-            fill="none"
-            stroke="rgba(255,255,255,.22)"
-            strokeWidth="3"
-            strokeLinecap="round"
+        <path d={ARCH_PATH} fill={GREEN} mask="url(#masar-cursor-s-cut)" />
+      </svg>
+    </div>
+  );
+}
+
+/**
+ * The logo is not a complete PNG placed behind a floating cursor.
+ * Its arch-shaped alpha slot is cut from the same master path as the cursor.
+ * The cursor occupies that exact slot; the S hand-off restores the PNG pixels.
+ */
+function MasarLogoWithSlot({
+  opacity,
+  y,
+  scale,
+  slotProgress,
+  shine,
+  shineX,
+}: {
+  opacity: number;
+  y: number;
+  scale: number;
+  slotProgress: number;
+  shine: number;
+  shineX: number;
+}) {
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 130,
+        top: 780 + y,
+        width: 820,
+        height: 360,
+        opacity,
+        transform: "scale(" + scale + ")",
+        transformOrigin: "50% 50%",
+        zIndex: 8,
+        pointerEvents: "none",
+      }}
+    >
+      <svg width="820" height="360" viewBox="0 0 820 360">
+        <defs>
+          <mask id="masar-logo-arch-slot" maskUnits="userSpaceOnUse" x="0" y="0" width="820" height="360">
+            <rect width="820" height="360" fill="white" />
+            <path
+              d={ARCH_PATH}
+              transform="translate(310 70) scale(1 1)"
+              fill="black"
+              opacity={slotProgress}
+            />
+          </mask>
+        </defs>
+        <image
+          href={staticFile("masar/logo-green.png")}
+          x="0"
+          y="0"
+          width="820"
+          height="360"
+          preserveAspectRatio="xMidYMid meet"
+          mask="url(#masar-logo-arch-slot)"
+        />
+        <g opacity={shine} style={{mixBlendMode: "screen"}}>
+          <rect
+            x={shineX}
+            y="0"
+            width="150"
+            height="360"
+            fill="rgba(255,255,255,.82)"
+            transform="skewX(-18)"
           />
         </g>
       </svg>
@@ -147,16 +202,11 @@ function ArrowEight({frame}: {frame: number}) {
   );
 }
 
-function SBrandWipe() {
-  // The S is now an actual alpha cut in ArrowEight's SVG mask, not a white
-  // stroke painted across the logo. Keep this component empty for layer order.
-  return null;
-}
-
 function CameraWorld({frame}: {frame: number}) {
   const arrivalScroll = valueAt(frame, phase.approach, [760, 0], ease);
   const exitScroll = valueAt(frame, phase.relaunch, [0, 760], ease);
   const scroll = frame < 278 ? arrivalScroll : exitScroll;
+  // Both the first and last frame have the same background transform.
   const drift = Math.sin((frame / 360) * Math.PI * 2) * 2.5;
 
   return (
@@ -194,27 +244,35 @@ export const MasarRobotArrowFilm: React.FC = () => {
   const robotFade = valueAt(frame, [188, 202], [1, 0], softEase);
   const robotArrivalOpacity = valueAt(frame, [40, 54], [0, 1], ease);
 
-  // The robot is a single appearance only; it never re-enters during the outro.
-  const exitLogoY = valueAt(frame, phase.relaunch, [0, 1280], ease);
-  const exitLogoOpacity = valueAt(frame, [278, 340], [1, 0], ease);
+  // The slot opens while the logo appears, then closes as the S cut hands
+  // the exact pixels back to the original PNG. It opens again for the exit.
+  const revealSlot = valueAt(frame, [164, 178], [0, 1], ease);
+  const handoffBack = valueAt(frame, phase.sWipe, [1, 0], softEase);
+  const exitSlot = valueAt(frame, phase.relaunch, [0, 1], ease);
+  const slotProgress = frame < 222
+    ? revealSlot
+    : frame <= 260
+      ? handoffBack
+      : frame < 278
+        ? 0
+        : exitSlot;
 
   const logoIn = valueAt(frame, phase.logoReveal, [0, 1], ease);
-  const logoScale = valueAt(frame, phase.logoReveal, [0.28, 1], softEase);
+  const exitLogoY = valueAt(frame, phase.relaunch, [0, 1280], ease);
+  const exitLogoOpacity = valueAt(frame, [278, 340], [1, 0], ease);
   const logoOpacity = frame < 278 ? logoIn : exitLogoOpacity;
   const logoY = frame < 278 ? 0 : exitLogoY;
+  const logoScale = valueAt(frame, phase.logoReveal, [0.28, 1], softEase);
   const shine = valueAt(frame, [238, 268], [0, 1], softEase);
   const shineX = valueAt(frame, [238, 268], [-950, 950], Easing.inOut(Easing.quad));
 
   const robotTop = 420 + arrival + robotDrop;
-  const robotScale = robotShrink;
   const robotOpacity = frame < 202 ? robotArrivalOpacity * robotFade : 0;
-  const arrowPinned = frame >= 150 && frame < 278;
 
   return (
     <AbsoluteFill style={{backgroundColor: "#FFFFFF", overflow: "hidden"}}>
       <CameraWorld frame={frame} />
 
-      {/* The original transparent WebGL robot is always behind the logo. */}
       <div
         style={{
           position: "absolute",
@@ -223,7 +281,7 @@ export const MasarRobotArrowFilm: React.FC = () => {
           width: WIDTH,
           height: 1080,
           opacity: robotOpacity,
-          transform: "scale(" + robotScale + ")",
+          transform: "scale(" + robotShrink + ")",
           transformOrigin: "50% 50%",
           zIndex: 12,
           pointerEvents: "none",
@@ -232,41 +290,16 @@ export const MasarRobotArrowFilm: React.FC = () => {
         <MasarRobot3DStage />
       </div>
 
-      {/* The real PNG is the only logo artwork. It rises from behind the robot. */}
-      <div
-        style={{
-          position: "absolute",
-          left: 130,
-          top: 780 + logoY,
-          width: 820,
-          height: 360,
-          opacity: logoOpacity,
-          transform: "scale(" + logoScale + ")",
-          transformOrigin: "50% 50%",
-          overflow: "visible",
-          zIndex: 8,
-          pointerEvents: "none",
-        }}
-      >
-        <Img
-          src={staticFile("masar/logo-green.png")}
-          style={{width: "100%", height: "100%", objectFit: "contain"}}
-        />
-        <div
-          style={{
-            position: "absolute",
-            inset: 0,
-            opacity: shine,
-            background: "linear-gradient(112deg, transparent 34%, rgba(255,255,255,.9) 49%, transparent 64%)",
-            mixBlendMode: "screen",
-            transform: "translateX(" + shineX + "px)",
-          }}
-        />
-      </div>
+      <MasarLogoWithSlot
+        opacity={logoOpacity}
+        y={logoY}
+        scale={logoScale}
+        slotProgress={slotProgress}
+        shine={shine}
+        shineX={shineX}
+      />
 
-      {/* During the S wipe the vector cursor is washed away into the original PNG. */}
-      <SBrandWipe />
-      <ArrowEight frame={arrowPinned ? 150 : frame} />
+      <ArrowEight frame={frame} />
 
       <Audio src={staticFile("audio/masar-sfx.wav")} volume={0.78} />
     </AbsoluteFill>
