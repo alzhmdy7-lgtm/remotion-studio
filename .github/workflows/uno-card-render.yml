@@ -1,0 +1,72 @@
+name: UNO Card Cascade - 4s MP4 Render
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/uno-card-render.yml'
+      - 'src/UnoCardCascade.tsx'
+      - 'src/Root.tsx'
+      - 'package.json'
+      - 'package-lock.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uno-card-cascade-final-render
+  cancel-in-progress: false
+
+jobs:
+  render:
+    name: Render 4-second UNO MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install dependencies (sync package lock)
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Verify composition registry
+        run: npm run compositions
+
+      - name: Render 4-second 1080x1080 MP4
+        run: |
+          mkdir -p out
+          npx remotion render src/index.ts UnoCardCascade out/uno-card-cascade-4s.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=2
+
+      - name: Install FFmpeg for verification
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Verify MP4 dimensions, frame rate, and duration
+        run: |
+          WIDTH=$(ffprobe -v error -select_streams v:0 -show_entries stream=width -of csv=p=0 out/uno-card-cascade-4s.mp4)
+          HEIGHT=$(ffprobe -v error -select_streams v:0 -show_entries stream=height -of csv=p=0 out/uno-card-cascade-4s.mp4)
+          FPS=$(ffprobe -v error -select_streams v:0 -show_entries stream=r_frame_rate -of csv=p=0 out/uno-card-cascade-4s.mp4)
+          DURATION=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/uno-card-cascade-4s.mp4)
+          echo "width=$WIDTH height=$HEIGHT fps=$FPS duration=$DURATION"
+          test "$WIDTH" = "1080"
+          test "$HEIGHT" = "1080"
+          test "$FPS" = "30/1"
+          awk -v d="$DURATION" 'BEGIN { exit !(d >= 3.95 && d <= 4.05) }'
+
+      - name: Upload finished MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: uno-card-cascade-4s-mp4
+          path: out/uno-card-cascade-4s.mp4
+          if-no-files-found: error
+          retention-days: 30
