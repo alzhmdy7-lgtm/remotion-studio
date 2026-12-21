@@ -1,0 +1,43 @@
+name: UNO Card Cascade - Preview Frames
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/UnoCardCascade.tsx'
+      - 'src/Root.tsx'
+      - '.github/workflows/uno-card-preview.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: uno-card-cascade-preview
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    name: Render 20 review frames
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Render 20 representative frames
+        run: npm run render:preview -- --composition=UnoCardCascade --duration=120 --count=20
+      - name: Upload preview frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: uno-card-cascade-20-preview-frames
+          path: previews/UnoCardCascade/
+          if-no-files-found: error
+          retention-days: 14
