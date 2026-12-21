@@ -7,4 +7,5 @@ const firstFrames = Math.ceil(durations[0] * fps);
 const pauseFrames = 18;
 const secondFrames = Math.ceil(durations[1] * fps);
 writeFileSync("src/talking-head-timing.ts", `export const TALKING_HEAD_TIMING = { firstFrames: ${firstFrames}, pauseFrames: ${pauseFrames}, secondFrames: ${secondFrames}, durationInFrames: ${firstFrames + pauseFrames + secondFrames + 45} } as const;\\n`);
+writeFileSync("public/talking-head/timing.env", `DURATION_IN_FRAMES=${firstFrames + pauseFrames + secondFrames + 45}\\n`);
 console.log({durations, firstFrames, pauseFrames, secondFrames});
