@@ -1,8 +1,8 @@
+// Preview-first four-second card cascade: 20 sampled frames are reviewed before final rendering.
 import React from "react";
 import {AbsoluteFill, Easing, interpolate, spring, useCurrentFrame, useVideoConfig} from "remotion";
 
 const INK = "#14283E";
-const PAPER = "#F4EFE6";
 const COLORS = ["#E8463D", "#F2C744", "#268B69", "#2877B9", "#8B5BC2", "#E8463D"];
 const SYMBOLS = ["7", "✦", "↻", "+2", "0", "★"];
 
