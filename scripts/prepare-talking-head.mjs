@@ -1,0 +1,10 @@
+import {execFileSync} from "node:child_process";
+import {writeFileSync} from "node:fs";
+const files = ["public/talking-head/voice-01.mp3", "public/talking-head/voice-02.mp3"];
+const durations = files.map((file) => Number(execFileSync("ffprobe", ["-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",file], {encoding:"utf8"}).trim()));
+const fps = 30;
+const firstFrames = Math.ceil(durations[0] * fps);
+const pauseFrames = 18;
+const secondFrames = Math.ceil(durations[1] * fps);
+writeFileSync("src/talking-head-timing.ts", `export const TALKING_HEAD_TIMING = { firstFrames: ${firstFrames}, pauseFrames: ${pauseFrames}, secondFrames: ${secondFrames}, durationInFrames: ${firstFrames + pauseFrames + secondFrames + 45} } as const;\\n`);
+console.log({durations, firstFrames, pauseFrames, secondFrames});
