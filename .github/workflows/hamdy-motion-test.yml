@@ -48,6 +48,9 @@ jobs:
       - name: Render approved 4-second composition
         run: npx remotion render src/index.ts HamdyMotionTest out/hamdy-motion-test-4s.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=2
 
+      - name: Install FFmpeg for metadata verification
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Verify video metadata
         run: |
           ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -show_entries format=duration -of default=noprint_wrappers=1 out/hamdy-motion-test-4s.mp4
