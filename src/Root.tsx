@@ -2,6 +2,7 @@ import React from "react";
 import {Composition} from "remotion";
 import {StudioStarter} from "./Video";
 import {MasarRobotArrowFilm} from "./masar/MasarRobotArrowFilm";
+import {HamdyMotionTest} from "./HamdyMotionTest";
 import {DEFAULT_VIDEO} from "./video-config";
 
 export const RemotionRoot: React.FC = () => (
@@ -21,6 +22,14 @@ export const RemotionRoot: React.FC = () => (
       fps={30}
       width={1080}
       height={1920}
+    />
+    <Composition
+      id="HamdyMotionTest"
+      component={HamdyMotionTest}
+      durationInFrames={120}
+      fps={30}
+      width={1080}
+      height={1080}
     />
   </>
 );
