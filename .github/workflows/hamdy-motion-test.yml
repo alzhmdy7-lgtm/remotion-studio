@@ -33,11 +33,17 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Install dependencies
-        run: npm ci
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
 
       - name: Typecheck
         run: npm run typecheck
+
+      - name: Verify composition registry
+        run: npm run compositions
+
+      - name: Prepare output folder
+        run: mkdir -p out
 
       - name: Render approved 4-second composition
         run: npx remotion render src/index.ts HamdyMotionTest out/hamdy-motion-test-4s.mp4 --codec=h264 --crf=18 --pixel-format=yuv420p --concurrency=2
