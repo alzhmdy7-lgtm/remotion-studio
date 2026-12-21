@@ -42,16 +42,12 @@ jobs:
       - name: Render 20 review frames only
         run: |
           mkdir -p previews/TalkingHeadStill
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-000.png --frame=0
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-030.png --frame=30
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-060.png --frame=60
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-090.png --frame=90
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-120.png --frame=120
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-150.png --frame=150
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-180.png --frame=180
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-210.png --frame=210
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-240.png --frame=240
-          npx remotion still src/index.ts TalkingHeadStill previews/TalkingHeadStill/frame-270.png --frame=270
+          source public/talking-head/timing.env
+          for index in $(seq 0 19); do
+            FRAME=$(( index * (DURATION_IN_FRAMES - 1) / 19 ))
+            PADDED=$(printf "%03d" "$FRAME")
+            npx remotion still src/index.ts TalkingHeadStill "previews/TalkingHeadStill/frame-${PADDED}.png" --frame="$FRAME"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: talking-head-visual-review
